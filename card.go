@@ -50,13 +50,10 @@ func NewCardService(opts ...option.RequestOption) (r *CardService) {
 
 // Create a new virtual or physical card. Parameters `shipping_address` and
 // `product_id` only apply to physical cards.
-func (r *CardService) New(ctx context.Context, params CardNewParams, opts ...option.RequestOption) (res *Card, err error) {
-	if params.IdempotencyKey.Present {
-		opts = append(opts, option.WithHeader("Idempotency-Key", fmt.Sprintf("%v", params.IdempotencyKey)))
-	}
+func (r *CardService) New(ctx context.Context, body CardNewParams, opts ...option.RequestOption) (res *Card, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "v1/cards"
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
 }
 
@@ -1350,8 +1347,7 @@ type CardNewParams struct {
 	// Key-value pairs to tag the card with. A replacement card does not inherit tags
 	// from the card it replaces. A card can have at most 50 tags, with keys up to 40
 	// characters and values up to 500 characters
-	Tags           param.Field[map[string]string] `json:"tags"`
-	IdempotencyKey param.Field[string]            `header:"Idempotency-Key" format:"uuid"`
+	Tags param.Field[map[string]string] `json:"tags"`
 }
 
 func (r CardNewParams) MarshalJSON() (data []byte, err error) {

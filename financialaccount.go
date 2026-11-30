@@ -58,13 +58,10 @@ func NewFinancialAccountService(opts ...option.RequestOption) (r *FinancialAccou
 }
 
 // Create a new financial account
-func (r *FinancialAccountService) New(ctx context.Context, params FinancialAccountNewParams, opts ...option.RequestOption) (res *FinancialAccount, err error) {
-	if params.IdempotencyKey.Present {
-		opts = append(opts, option.WithHeader("Idempotency-Key", fmt.Sprintf("%v", params.IdempotencyKey)))
-	}
+func (r *FinancialAccountService) New(ctx context.Context, body FinancialAccountNewParams, opts ...option.RequestOption) (res *FinancialAccount, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "v1/financial_accounts"
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
 }
 
@@ -610,7 +607,6 @@ type FinancialAccountNewParams struct {
 	Type           param.Field[FinancialAccountNewParamsType] `json:"type" api:"required"`
 	AccountToken   param.Field[string]                        `json:"account_token" format:"uuid"`
 	IsForBenefitOf param.Field[bool]                          `json:"is_for_benefit_of"`
-	IdempotencyKey param.Field[string]                        `header:"Idempotency-Key" format:"uuid"`
 }
 
 func (r FinancialAccountNewParams) MarshalJSON() (data []byte, err error) {

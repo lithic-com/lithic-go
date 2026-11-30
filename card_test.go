@@ -65,7 +65,6 @@ func TestCardNewWithOptionalParams(t *testing.T) {
 		Tags: lithic.F(map[string]string{
 			"risk-level": "high",
 		}),
-		IdempotencyKey: lithic.F("65a9dad4-1b60-4686-83fd-65b25078a4b4"),
 	})
 	if err != nil {
 		var apierr *lithic.Error
