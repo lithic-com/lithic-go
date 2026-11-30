@@ -643,11 +643,12 @@ type DisputeV2Network string
 const (
 	DisputeV2NetworkVisa       DisputeV2Network = "VISA"
 	DisputeV2NetworkMastercard DisputeV2Network = "MASTERCARD"
+	DisputeV2NetworkAmex       DisputeV2Network = "AMEX"
 )
 
 func (r DisputeV2Network) IsKnown() bool {
 	switch r {
-	case DisputeV2NetworkVisa, DisputeV2NetworkMastercard:
+	case DisputeV2NetworkVisa, DisputeV2NetworkMastercard, DisputeV2NetworkAmex:
 		return true
 	}
 	return false
