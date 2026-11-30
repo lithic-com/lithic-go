@@ -691,13 +691,15 @@ const (
 	AccountActivityListResponseNetworkInterlink  AccountActivityListResponseNetwork = "INTERLINK"
 	AccountActivityListResponseNetworkMaestro    AccountActivityListResponseNetwork = "MAESTRO"
 	AccountActivityListResponseNetworkMastercard AccountActivityListResponseNetwork = "MASTERCARD"
+	AccountActivityListResponseNetworkMoneypass  AccountActivityListResponseNetwork = "MONEYPASS"
+	AccountActivityListResponseNetworkNyce       AccountActivityListResponseNetwork = "NYCE"
 	AccountActivityListResponseNetworkUnknown    AccountActivityListResponseNetwork = "UNKNOWN"
 	AccountActivityListResponseNetworkVisa       AccountActivityListResponseNetwork = "VISA"
 )
 
 func (r AccountActivityListResponseNetwork) IsKnown() bool {
 	switch r {
-	case AccountActivityListResponseNetworkAllpoint, AccountActivityListResponseNetworkAmex, AccountActivityListResponseNetworkInterlink, AccountActivityListResponseNetworkMaestro, AccountActivityListResponseNetworkMastercard, AccountActivityListResponseNetworkUnknown, AccountActivityListResponseNetworkVisa:
+	case AccountActivityListResponseNetworkAllpoint, AccountActivityListResponseNetworkAmex, AccountActivityListResponseNetworkInterlink, AccountActivityListResponseNetworkMaestro, AccountActivityListResponseNetworkMastercard, AccountActivityListResponseNetworkMoneypass, AccountActivityListResponseNetworkNyce, AccountActivityListResponseNetworkUnknown, AccountActivityListResponseNetworkVisa:
 		return true
 	}
 	return false
@@ -1407,13 +1409,15 @@ const (
 	AccountActivityGetTransactionResponseNetworkInterlink  AccountActivityGetTransactionResponseNetwork = "INTERLINK"
 	AccountActivityGetTransactionResponseNetworkMaestro    AccountActivityGetTransactionResponseNetwork = "MAESTRO"
 	AccountActivityGetTransactionResponseNetworkMastercard AccountActivityGetTransactionResponseNetwork = "MASTERCARD"
+	AccountActivityGetTransactionResponseNetworkMoneypass  AccountActivityGetTransactionResponseNetwork = "MONEYPASS"
+	AccountActivityGetTransactionResponseNetworkNyce       AccountActivityGetTransactionResponseNetwork = "NYCE"
 	AccountActivityGetTransactionResponseNetworkUnknown    AccountActivityGetTransactionResponseNetwork = "UNKNOWN"
 	AccountActivityGetTransactionResponseNetworkVisa       AccountActivityGetTransactionResponseNetwork = "VISA"
 )
 
 func (r AccountActivityGetTransactionResponseNetwork) IsKnown() bool {
 	switch r {
-	case AccountActivityGetTransactionResponseNetworkAllpoint, AccountActivityGetTransactionResponseNetworkAmex, AccountActivityGetTransactionResponseNetworkInterlink, AccountActivityGetTransactionResponseNetworkMaestro, AccountActivityGetTransactionResponseNetworkMastercard, AccountActivityGetTransactionResponseNetworkUnknown, AccountActivityGetTransactionResponseNetworkVisa:
+	case AccountActivityGetTransactionResponseNetworkAllpoint, AccountActivityGetTransactionResponseNetworkAmex, AccountActivityGetTransactionResponseNetworkInterlink, AccountActivityGetTransactionResponseNetworkMaestro, AccountActivityGetTransactionResponseNetworkMastercard, AccountActivityGetTransactionResponseNetworkMoneypass, AccountActivityGetTransactionResponseNetworkNyce, AccountActivityGetTransactionResponseNetworkUnknown, AccountActivityGetTransactionResponseNetworkVisa:
 		return true
 	}
 	return false

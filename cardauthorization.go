@@ -911,13 +911,15 @@ const (
 	CardAuthorizationNetworkInterlink  CardAuthorizationNetwork = "INTERLINK"
 	CardAuthorizationNetworkMaestro    CardAuthorizationNetwork = "MAESTRO"
 	CardAuthorizationNetworkMastercard CardAuthorizationNetwork = "MASTERCARD"
+	CardAuthorizationNetworkMoneypass  CardAuthorizationNetwork = "MONEYPASS"
+	CardAuthorizationNetworkNyce       CardAuthorizationNetwork = "NYCE"
 	CardAuthorizationNetworkUnknown    CardAuthorizationNetwork = "UNKNOWN"
 	CardAuthorizationNetworkVisa       CardAuthorizationNetwork = "VISA"
 )
 
 func (r CardAuthorizationNetwork) IsKnown() bool {
 	switch r {
-	case CardAuthorizationNetworkAllpoint, CardAuthorizationNetworkAmex, CardAuthorizationNetworkInterlink, CardAuthorizationNetworkMaestro, CardAuthorizationNetworkMastercard, CardAuthorizationNetworkUnknown, CardAuthorizationNetworkVisa:
+	case CardAuthorizationNetworkAllpoint, CardAuthorizationNetworkAmex, CardAuthorizationNetworkInterlink, CardAuthorizationNetworkMaestro, CardAuthorizationNetworkMastercard, CardAuthorizationNetworkMoneypass, CardAuthorizationNetworkNyce, CardAuthorizationNetworkUnknown, CardAuthorizationNetworkVisa:
 		return true
 	}
 	return false

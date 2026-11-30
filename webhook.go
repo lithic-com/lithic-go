@@ -7554,13 +7554,15 @@ const (
 	ParsedWebhookEventNetworkInterlink  ParsedWebhookEventNetwork = "INTERLINK"
 	ParsedWebhookEventNetworkMaestro    ParsedWebhookEventNetwork = "MAESTRO"
 	ParsedWebhookEventNetworkMastercard ParsedWebhookEventNetwork = "MASTERCARD"
+	ParsedWebhookEventNetworkMoneypass  ParsedWebhookEventNetwork = "MONEYPASS"
+	ParsedWebhookEventNetworkNyce       ParsedWebhookEventNetwork = "NYCE"
 	ParsedWebhookEventNetworkUnknown    ParsedWebhookEventNetwork = "UNKNOWN"
 	ParsedWebhookEventNetworkVisa       ParsedWebhookEventNetwork = "VISA"
 )
 
 func (r ParsedWebhookEventNetwork) IsKnown() bool {
 	switch r {
-	case ParsedWebhookEventNetworkAllpoint, ParsedWebhookEventNetworkAmex, ParsedWebhookEventNetworkInterlink, ParsedWebhookEventNetworkMaestro, ParsedWebhookEventNetworkMastercard, ParsedWebhookEventNetworkUnknown, ParsedWebhookEventNetworkVisa:
+	case ParsedWebhookEventNetworkAllpoint, ParsedWebhookEventNetworkAmex, ParsedWebhookEventNetworkInterlink, ParsedWebhookEventNetworkMaestro, ParsedWebhookEventNetworkMastercard, ParsedWebhookEventNetworkMoneypass, ParsedWebhookEventNetworkNyce, ParsedWebhookEventNetworkUnknown, ParsedWebhookEventNetworkVisa:
 		return true
 	}
 	return false

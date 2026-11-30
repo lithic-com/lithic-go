@@ -695,13 +695,15 @@ const (
 	TransactionNetworkInterlink  TransactionNetwork = "INTERLINK"
 	TransactionNetworkMaestro    TransactionNetwork = "MAESTRO"
 	TransactionNetworkMastercard TransactionNetwork = "MASTERCARD"
+	TransactionNetworkMoneypass  TransactionNetwork = "MONEYPASS"
+	TransactionNetworkNyce       TransactionNetwork = "NYCE"
 	TransactionNetworkUnknown    TransactionNetwork = "UNKNOWN"
 	TransactionNetworkVisa       TransactionNetwork = "VISA"
 )
 
 func (r TransactionNetwork) IsKnown() bool {
 	switch r {
-	case TransactionNetworkAllpoint, TransactionNetworkAmex, TransactionNetworkInterlink, TransactionNetworkMaestro, TransactionNetworkMastercard, TransactionNetworkUnknown, TransactionNetworkVisa:
+	case TransactionNetworkAllpoint, TransactionNetworkAmex, TransactionNetworkInterlink, TransactionNetworkMaestro, TransactionNetworkMastercard, TransactionNetworkMoneypass, TransactionNetworkNyce, TransactionNetworkUnknown, TransactionNetworkVisa:
 		return true
 	}
 	return false
