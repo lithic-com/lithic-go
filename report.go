@@ -185,14 +185,16 @@ type SettlementDetail struct {
 	// Globally unique identifier denoting the associated transaction. For settlement
 	// records with type `CLEARING`, `FINANCIAL`, or `NON_FINANCIAL`, this references a
 	// card transaction token. For settlement records with type `CHARGEBACK`,
-	// `REPRESENTMENT`, `PREARBITRATION`, `ARBITRATION`, or `COLLABORATION`, this
-	// references the dispute transaction token. May be null for certain settlement
-	// types.
+	// `REPRESENTMENT`, `FINAL_CHARGEBACK`, `PREARBITRATION`, `ARBITRATION`, or
+	// `COLLABORATION`, this references the dispute transaction token. May be null for
+	// certain settlement types.
 	TransactionToken string `json:"transaction_token" api:"required,nullable" format:"uuid"`
 	// The total amount of settlement impacting transactions (excluding interchange,
 	// fees, and disputes).
 	TransactionsGrossAmount int64 `json:"transactions_gross_amount" api:"required"`
-	// The type of settlement record.
+	// The type of settlement record. `FINAL_CHARGEBACK` applies to American Express
+	// only, where the issuer disputes the second presentment and liability moves back
+	// to the acquirer.
 	Type SettlementDetailType `json:"type" api:"required"`
 	// Date and time when the transaction first occurred. UTC time zone.
 	Updated time.Time `json:"updated" api:"required" format:"date-time"`
@@ -280,25 +282,28 @@ func (r settlementDetailOtherFeesDetailsJSON) RawJSON() string {
 	return r.raw
 }
 
-// The type of settlement record.
+// The type of settlement record. `FINAL_CHARGEBACK` applies to American Express
+// only, where the issuer disputes the second presentment and liability moves back
+// to the acquirer.
 type SettlementDetailType string
 
 const (
-	SettlementDetailTypeAdjustment     SettlementDetailType = "ADJUSTMENT"
-	SettlementDetailTypeArbitration    SettlementDetailType = "ARBITRATION"
-	SettlementDetailTypeChargeback     SettlementDetailType = "CHARGEBACK"
-	SettlementDetailTypeClearing       SettlementDetailType = "CLEARING"
-	SettlementDetailTypeCollaboration  SettlementDetailType = "COLLABORATION"
-	SettlementDetailTypeFee            SettlementDetailType = "FEE"
-	SettlementDetailTypeFinancial      SettlementDetailType = "FINANCIAL"
-	SettlementDetailTypeNonFinancial   SettlementDetailType = "NON_FINANCIAL"
-	SettlementDetailTypePrearbitration SettlementDetailType = "PREARBITRATION"
-	SettlementDetailTypeRepresentment  SettlementDetailType = "REPRESENTMENT"
+	SettlementDetailTypeAdjustment      SettlementDetailType = "ADJUSTMENT"
+	SettlementDetailTypeArbitration     SettlementDetailType = "ARBITRATION"
+	SettlementDetailTypeChargeback      SettlementDetailType = "CHARGEBACK"
+	SettlementDetailTypeClearing        SettlementDetailType = "CLEARING"
+	SettlementDetailTypeCollaboration   SettlementDetailType = "COLLABORATION"
+	SettlementDetailTypeFee             SettlementDetailType = "FEE"
+	SettlementDetailTypeFinalChargeback SettlementDetailType = "FINAL_CHARGEBACK"
+	SettlementDetailTypeFinancial       SettlementDetailType = "FINANCIAL"
+	SettlementDetailTypeNonFinancial    SettlementDetailType = "NON_FINANCIAL"
+	SettlementDetailTypePrearbitration  SettlementDetailType = "PREARBITRATION"
+	SettlementDetailTypeRepresentment   SettlementDetailType = "REPRESENTMENT"
 )
 
 func (r SettlementDetailType) IsKnown() bool {
 	switch r {
-	case SettlementDetailTypeAdjustment, SettlementDetailTypeArbitration, SettlementDetailTypeChargeback, SettlementDetailTypeClearing, SettlementDetailTypeCollaboration, SettlementDetailTypeFee, SettlementDetailTypeFinancial, SettlementDetailTypeNonFinancial, SettlementDetailTypePrearbitration, SettlementDetailTypeRepresentment:
+	case SettlementDetailTypeAdjustment, SettlementDetailTypeArbitration, SettlementDetailTypeChargeback, SettlementDetailTypeClearing, SettlementDetailTypeCollaboration, SettlementDetailTypeFee, SettlementDetailTypeFinalChargeback, SettlementDetailTypeFinancial, SettlementDetailTypeNonFinancial, SettlementDetailTypePrearbitration, SettlementDetailTypeRepresentment:
 		return true
 	}
 	return false
