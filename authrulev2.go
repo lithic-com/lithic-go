@@ -561,14 +561,14 @@ type AuthRule struct {
 	// several event streams, the effective one is defined by the separate
 	// `event_stream` field.
 	//
-	//   - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+	//   - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `MERCHANT_LOCK`: AUTHORIZATION event stream.
 	//   - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-	//     ACH_PAYMENT_UPDATE event stream.
+	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+	//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-	//     ACH_PAYMENT_UPDATE event stream.
+	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+	//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
 	//     are read-only; `OTHER` cannot be used when creating a rule.
 	Type AuthRuleType `json:"type" api:"required"`
@@ -670,8 +670,10 @@ type AuthRuleCurrentVersionParameters struct {
 	// [[]ConditionalACHPaymentUpdateActionParametersCondition].
 	Conditions interface{} `json:"conditions"`
 	// This field can have the runtime type of [[]RuleFeature].
-	Features interface{}          `json:"features"`
-	Filters  VelocityLimitFilters `json:"filters"`
+	Features interface{} `json:"features"`
+	// Tags are set after a transaction is decided, so `include_tags` and
+	// `exclude_tags` don't filter the transaction being evaluated.
+	Filters VelocityLimitFilters `json:"filters"`
 	// The maximum amount of spend velocity allowed in the period in minor units (the
 	// smallest unit of a currency, e.g. cents for USD). Transactions exceeding this
 	// limit will be declined.
@@ -700,6 +702,10 @@ type AuthRuleCurrentVersionParameters struct {
 	// Velocity over the current day since 00:00 / 12 AM in Eastern Time
 	Period VelocityLimitPeriod `json:"period"`
 	// The scope the velocity is calculated for
+	//
+	// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+	// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+	// one day.
 	Scope AuthRuleCurrentVersionParametersScope `json:"scope"`
 	JSON  authRuleCurrentVersionParametersJSON  `json:"-"`
 	union AuthRuleCurrentVersionParametersUnion
@@ -806,16 +812,21 @@ func init() {
 }
 
 // The scope the velocity is calculated for
+//
+// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+// one day.
 type AuthRuleCurrentVersionParametersScope string
 
 const (
 	AuthRuleCurrentVersionParametersScopeCard    AuthRuleCurrentVersionParametersScope = "CARD"
 	AuthRuleCurrentVersionParametersScopeAccount AuthRuleCurrentVersionParametersScope = "ACCOUNT"
+	AuthRuleCurrentVersionParametersScopeProgram AuthRuleCurrentVersionParametersScope = "PROGRAM"
 )
 
 func (r AuthRuleCurrentVersionParametersScope) IsKnown() bool {
 	switch r {
-	case AuthRuleCurrentVersionParametersScopeCard, AuthRuleCurrentVersionParametersScopeAccount:
+	case AuthRuleCurrentVersionParametersScopeCard, AuthRuleCurrentVersionParametersScopeAccount, AuthRuleCurrentVersionParametersScopeProgram:
 		return true
 	}
 	return false
@@ -887,8 +898,10 @@ type AuthRuleDraftVersionParameters struct {
 	// [[]ConditionalACHPaymentUpdateActionParametersCondition].
 	Conditions interface{} `json:"conditions"`
 	// This field can have the runtime type of [[]RuleFeature].
-	Features interface{}          `json:"features"`
-	Filters  VelocityLimitFilters `json:"filters"`
+	Features interface{} `json:"features"`
+	// Tags are set after a transaction is decided, so `include_tags` and
+	// `exclude_tags` don't filter the transaction being evaluated.
+	Filters VelocityLimitFilters `json:"filters"`
 	// The maximum amount of spend velocity allowed in the period in minor units (the
 	// smallest unit of a currency, e.g. cents for USD). Transactions exceeding this
 	// limit will be declined.
@@ -917,6 +930,10 @@ type AuthRuleDraftVersionParameters struct {
 	// Velocity over the current day since 00:00 / 12 AM in Eastern Time
 	Period VelocityLimitPeriod `json:"period"`
 	// The scope the velocity is calculated for
+	//
+	// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+	// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+	// one day.
 	Scope AuthRuleDraftVersionParametersScope `json:"scope"`
 	JSON  authRuleDraftVersionParametersJSON  `json:"-"`
 	union AuthRuleDraftVersionParametersUnion
@@ -1023,16 +1040,21 @@ func init() {
 }
 
 // The scope the velocity is calculated for
+//
+// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+// one day.
 type AuthRuleDraftVersionParametersScope string
 
 const (
 	AuthRuleDraftVersionParametersScopeCard    AuthRuleDraftVersionParametersScope = "CARD"
 	AuthRuleDraftVersionParametersScopeAccount AuthRuleDraftVersionParametersScope = "ACCOUNT"
+	AuthRuleDraftVersionParametersScopeProgram AuthRuleDraftVersionParametersScope = "PROGRAM"
 )
 
 func (r AuthRuleDraftVersionParametersScope) IsKnown() bool {
 	switch r {
-	case AuthRuleDraftVersionParametersScopeCard, AuthRuleDraftVersionParametersScopeAccount:
+	case AuthRuleDraftVersionParametersScopeCard, AuthRuleDraftVersionParametersScopeAccount, AuthRuleDraftVersionParametersScopeProgram:
 		return true
 	}
 	return false
@@ -1088,14 +1110,14 @@ func (r AuthRuleState) IsKnown() bool {
 // several event streams, the effective one is defined by the separate
 // `event_stream` field.
 //
-//   - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+//   - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `MERCHANT_LOCK`: AUTHORIZATION event stream.
 //   - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-//     ACH_PAYMENT_UPDATE event stream.
+//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-//     ACH_PAYMENT_UPDATE event stream.
+//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
 //     are read-only; `OTHER` cannot be used when creating a rule.
 type AuthRuleType string
@@ -1606,9 +1628,9 @@ func (r authRuleEntitiesResponseJSON) RawJSON() string {
 // - `CARD_TAG`: every card that carries the given tag (`key` and `value`).
 //
 // `CARD` and `CARD_TAG` entities can only be used with rules on the
-// `AUTHORIZATION`, `THREE_DS_AUTHENTICATION`, `TOKENIZATION` and
-// `CARD_TRANSACTION_UPDATE` event streams. Rules on the other event streams accept
-// `PROGRAM`, `ACCOUNT` and `BUSINESS_ACCOUNT` only.
+// `AUTHORIZATION`, `ASA_FALLBACK_AUTHORIZATION`, `THREE_DS_AUTHENTICATION`,
+// `TOKENIZATION` and `CARD_TRANSACTION_UPDATE` event streams. Rules on the other
+// event streams accept `PROGRAM`, `ACCOUNT` and `BUSINESS_ACCOUNT` only.
 type AuthRuleEntity struct {
 	Type AuthRuleEntityType `json:"type" api:"required"`
 	// Token of the card
@@ -1666,9 +1688,9 @@ func (r AuthRuleEntity) AsUnion() AuthRuleEntityUnion {
 // - `CARD_TAG`: every card that carries the given tag (`key` and `value`).
 //
 // `CARD` and `CARD_TAG` entities can only be used with rules on the
-// `AUTHORIZATION`, `THREE_DS_AUTHENTICATION`, `TOKENIZATION` and
-// `CARD_TRANSACTION_UPDATE` event streams. Rules on the other event streams accept
-// `PROGRAM`, `ACCOUNT` and `BUSINESS_ACCOUNT` only.
+// `AUTHORIZATION`, `ASA_FALLBACK_AUTHORIZATION`, `THREE_DS_AUTHENTICATION`,
+// `TOKENIZATION` and `CARD_TRANSACTION_UPDATE` event streams. Rules on the other
+// event streams accept `PROGRAM`, `ACCOUNT` and `BUSINESS_ACCOUNT` only.
 //
 // Union satisfied by [AuthRuleEntityAuthRuleProgramEntity],
 // [AuthRuleEntityAuthRuleCardEntity], [AuthRuleEntityAuthRuleAccountEntity],
@@ -1944,9 +1966,9 @@ func (r AuthRuleEntityType) IsKnown() bool {
 // - `CARD_TAG`: every card that carries the given tag (`key` and `value`).
 //
 // `CARD` and `CARD_TAG` entities can only be used with rules on the
-// `AUTHORIZATION`, `THREE_DS_AUTHENTICATION`, `TOKENIZATION` and
-// `CARD_TRANSACTION_UPDATE` event streams. Rules on the other event streams accept
-// `PROGRAM`, `ACCOUNT` and `BUSINESS_ACCOUNT` only.
+// `AUTHORIZATION`, `ASA_FALLBACK_AUTHORIZATION`, `THREE_DS_AUTHENTICATION`,
+// `TOKENIZATION` and `CARD_TRANSACTION_UPDATE` event streams. Rules on the other
+// event streams accept `PROGRAM`, `ACCOUNT` and `BUSINESS_ACCOUNT` only.
 type AuthRuleEntityParam struct {
 	Type param.Field[AuthRuleEntityType] `json:"type" api:"required"`
 	// Token of the card
@@ -1974,9 +1996,9 @@ func (r AuthRuleEntityParam) implementsAuthRuleEntityUnionParam() {}
 // - `CARD_TAG`: every card that carries the given tag (`key` and `value`).
 //
 // `CARD` and `CARD_TAG` entities can only be used with rules on the
-// `AUTHORIZATION`, `THREE_DS_AUTHENTICATION`, `TOKENIZATION` and
-// `CARD_TRANSACTION_UPDATE` event streams. Rules on the other event streams accept
-// `PROGRAM`, `ACCOUNT` and `BUSINESS_ACCOUNT` only.
+// `AUTHORIZATION`, `ASA_FALLBACK_AUTHORIZATION`, `THREE_DS_AUTHENTICATION`,
+// `TOKENIZATION` and `CARD_TRANSACTION_UPDATE` event streams. Rules on the other
+// event streams accept `PROGRAM`, `ACCOUNT` and `BUSINESS_ACCOUNT` only.
 //
 // Satisfied by [AuthRuleEntityAuthRuleProgramEntityParam],
 // [AuthRuleEntityAuthRuleCardEntityParam],
@@ -2104,8 +2126,10 @@ type AuthRuleVersionParameters struct {
 	// [[]ConditionalACHPaymentUpdateActionParametersCondition].
 	Conditions interface{} `json:"conditions"`
 	// This field can have the runtime type of [[]RuleFeature].
-	Features interface{}          `json:"features"`
-	Filters  VelocityLimitFilters `json:"filters"`
+	Features interface{} `json:"features"`
+	// Tags are set after a transaction is decided, so `include_tags` and
+	// `exclude_tags` don't filter the transaction being evaluated.
+	Filters VelocityLimitFilters `json:"filters"`
 	// The maximum amount of spend velocity allowed in the period in minor units (the
 	// smallest unit of a currency, e.g. cents for USD). Transactions exceeding this
 	// limit will be declined.
@@ -2134,6 +2158,10 @@ type AuthRuleVersionParameters struct {
 	// Velocity over the current day since 00:00 / 12 AM in Eastern Time
 	Period VelocityLimitPeriod `json:"period"`
 	// The scope the velocity is calculated for
+	//
+	// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+	// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+	// one day.
 	Scope AuthRuleVersionParametersScope `json:"scope"`
 	JSON  authRuleVersionParametersJSON  `json:"-"`
 	union AuthRuleVersionParametersUnion
@@ -2240,16 +2268,21 @@ func init() {
 }
 
 // The scope the velocity is calculated for
+//
+// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+// one day.
 type AuthRuleVersionParametersScope string
 
 const (
 	AuthRuleVersionParametersScopeCard    AuthRuleVersionParametersScope = "CARD"
 	AuthRuleVersionParametersScopeAccount AuthRuleVersionParametersScope = "ACCOUNT"
+	AuthRuleVersionParametersScopeProgram AuthRuleVersionParametersScope = "PROGRAM"
 )
 
 func (r AuthRuleVersionParametersScope) IsKnown() bool {
 	switch r {
-	case AuthRuleVersionParametersScopeCard, AuthRuleVersionParametersScopeAccount:
+	case AuthRuleVersionParametersScopeCard, AuthRuleVersionParametersScopeAccount, AuthRuleVersionParametersScopeProgram:
 		return true
 	}
 	return false
@@ -4670,18 +4703,19 @@ func (r ConditionalValueListOfStringsParam) ImplementsConditionalValueUnionParam
 type EventStream string
 
 const (
-	EventStreamAuthorization         EventStream = "AUTHORIZATION"
-	EventStreamThreeDSAuthentication EventStream = "THREE_DS_AUTHENTICATION"
-	EventStreamTokenization          EventStream = "TOKENIZATION"
-	EventStreamACHCreditReceipt      EventStream = "ACH_CREDIT_RECEIPT"
-	EventStreamACHDebitReceipt       EventStream = "ACH_DEBIT_RECEIPT"
-	EventStreamCardTransactionUpdate EventStream = "CARD_TRANSACTION_UPDATE"
-	EventStreamACHPaymentUpdate      EventStream = "ACH_PAYMENT_UPDATE"
+	EventStreamAuthorization            EventStream = "AUTHORIZATION"
+	EventStreamThreeDSAuthentication    EventStream = "THREE_DS_AUTHENTICATION"
+	EventStreamTokenization             EventStream = "TOKENIZATION"
+	EventStreamACHCreditReceipt         EventStream = "ACH_CREDIT_RECEIPT"
+	EventStreamACHDebitReceipt          EventStream = "ACH_DEBIT_RECEIPT"
+	EventStreamCardTransactionUpdate    EventStream = "CARD_TRANSACTION_UPDATE"
+	EventStreamACHPaymentUpdate         EventStream = "ACH_PAYMENT_UPDATE"
+	EventStreamAsaFallbackAuthorization EventStream = "ASA_FALLBACK_AUTHORIZATION"
 )
 
 func (r EventStream) IsKnown() bool {
 	switch r {
-	case EventStreamAuthorization, EventStreamThreeDSAuthentication, EventStreamTokenization, EventStreamACHCreditReceipt, EventStreamACHDebitReceipt, EventStreamCardTransactionUpdate, EventStreamACHPaymentUpdate:
+	case EventStreamAuthorization, EventStreamThreeDSAuthentication, EventStreamTokenization, EventStreamACHCreditReceipt, EventStreamACHDebitReceipt, EventStreamCardTransactionUpdate, EventStreamACHPaymentUpdate, EventStreamAsaFallbackAuthorization:
 		return true
 	}
 	return false
@@ -5636,7 +5670,7 @@ func (r ReportStatsState) IsKnown() bool {
 // feature provides to the rule at evaluation time.
 //
 //   - `AUTHORIZATION`: The authorization request being evaluated. Only available for
-//     AUTHORIZATION event stream rules.
+//     AUTHORIZATION and ASA_FALLBACK_AUTHORIZATION event stream rules.
 //   - `AUTHENTICATION`: The 3DS authentication request being evaluated. Only
 //     available for THREE_DS_AUTHENTICATION event stream rules.
 //   - `TOKENIZATION`: The tokenization request being evaluated. Only available for
@@ -5650,29 +5684,32 @@ func (r ReportStatsState) IsKnown() bool {
 //   - `EXTERNAL_BANK_ACCOUNT`: The external bank account tied to the ACH payment
 //     being evaluated. Only available for ACH_PAYMENT_UPDATE event stream rules.
 //   - `CARD`: The card associated with the event. Available for AUTHORIZATION,
-//     THREE_DS_AUTHENTICATION, and CARD_TRANSACTION_UPDATE event stream rules.
+//     ASA_FALLBACK_AUTHORIZATION, THREE_DS_AUTHENTICATION, and
+//     CARD_TRANSACTION_UPDATE event stream rules.
 //   - `ACCOUNT_HOLDER`: The account holder associated with the event. Available for
-//     AUTHORIZATION, THREE_DS_AUTHENTICATION, CARD_TRANSACTION_UPDATE, and
-//     ACH_PAYMENT_UPDATE event stream rules.
+//     AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, THREE_DS_AUTHENTICATION,
+//     CARD_TRANSACTION_UPDATE, and ACH_PAYMENT_UPDATE event stream rules.
 //   - `IP_METADATA`: IP address metadata for the request. Available for
 //     THREE_DS_AUTHENTICATION event stream rules.
-//   - `SPEND_VELOCITY`: Spend velocity data for the card or account. Requires
-//     `scope`, `period`, and optionally `filters` to configure the velocity
-//     calculation. Available for AUTHORIZATION and CARD_TRANSACTION_UPDATE event
-//     stream rules.
+//   - `SPEND_VELOCITY`: Spend velocity data for the card, account, or program.
+//     `PROGRAM` is supported on ASA_FALLBACK_AUTHORIZATION rules, where its period
+//     is limited to one day. Requires `scope`, `period`, and optionally `filters` to
+//     configure the velocity calculation. Available for AUTHORIZATION,
+//     ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event stream rules.
 //   - `PAYMENT_VELOCITY`: ACH payment velocity data, aggregated over the given
 //     scope. Requires `scope`, `period`, and optionally `filters` to configure the
 //     velocity calculation. Available for ACH_PAYMENT_UPDATE event stream rules.
 //   - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions since
 //     the last approval for the card or account. Requires `scope`. Available for
-//     AUTHORIZATION and CARD_TRANSACTION_UPDATE event stream rules.
+//     AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event
+//     stream rules.
 //   - `ACH_PAYMENT_HISTORY`: Windowed settled-amount statistics derived from the
 //     financial account's ACH payment history. Requires `scope`. Available for
 //     ACH_PAYMENT_UPDATE event stream rules.
 //   - `TRANSACTION_HISTORY_SIGNALS`: Behavioral feature state derived from the
 //     entity's transaction history. Requires `scope` to specify whether to load
-//     card, account, or business account history. Available for AUTHORIZATION and
-//     CARD_TRANSACTION_UPDATE event stream rules.
+//     card, account, or business account history. Available for AUTHORIZATION,
+//     ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event stream rules.
 type RuleFeature struct {
 	Type RuleFeatureType `json:"type" api:"required"`
 	// This field can have the runtime type of [VelocityLimitFilters],
@@ -5683,6 +5720,10 @@ type RuleFeature struct {
 	// Velocity over the current day since 00:00 / 12 AM in Eastern Time
 	Period VelocityLimitPeriod `json:"period"`
 	// The scope the velocity is calculated for
+	//
+	// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+	// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+	// one day.
 	Scope RuleFeatureScope `json:"scope"`
 	JSON  ruleFeatureJSON  `json:"-"`
 	union RuleFeatureUnion
@@ -5733,7 +5774,7 @@ func (r RuleFeature) AsUnion() RuleFeatureUnion {
 // feature provides to the rule at evaluation time.
 //
 //   - `AUTHORIZATION`: The authorization request being evaluated. Only available for
-//     AUTHORIZATION event stream rules.
+//     AUTHORIZATION and ASA_FALLBACK_AUTHORIZATION event stream rules.
 //   - `AUTHENTICATION`: The 3DS authentication request being evaluated. Only
 //     available for THREE_DS_AUTHENTICATION event stream rules.
 //   - `TOKENIZATION`: The tokenization request being evaluated. Only available for
@@ -5747,29 +5788,32 @@ func (r RuleFeature) AsUnion() RuleFeatureUnion {
 //   - `EXTERNAL_BANK_ACCOUNT`: The external bank account tied to the ACH payment
 //     being evaluated. Only available for ACH_PAYMENT_UPDATE event stream rules.
 //   - `CARD`: The card associated with the event. Available for AUTHORIZATION,
-//     THREE_DS_AUTHENTICATION, and CARD_TRANSACTION_UPDATE event stream rules.
+//     ASA_FALLBACK_AUTHORIZATION, THREE_DS_AUTHENTICATION, and
+//     CARD_TRANSACTION_UPDATE event stream rules.
 //   - `ACCOUNT_HOLDER`: The account holder associated with the event. Available for
-//     AUTHORIZATION, THREE_DS_AUTHENTICATION, CARD_TRANSACTION_UPDATE, and
-//     ACH_PAYMENT_UPDATE event stream rules.
+//     AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, THREE_DS_AUTHENTICATION,
+//     CARD_TRANSACTION_UPDATE, and ACH_PAYMENT_UPDATE event stream rules.
 //   - `IP_METADATA`: IP address metadata for the request. Available for
 //     THREE_DS_AUTHENTICATION event stream rules.
-//   - `SPEND_VELOCITY`: Spend velocity data for the card or account. Requires
-//     `scope`, `period`, and optionally `filters` to configure the velocity
-//     calculation. Available for AUTHORIZATION and CARD_TRANSACTION_UPDATE event
-//     stream rules.
+//   - `SPEND_VELOCITY`: Spend velocity data for the card, account, or program.
+//     `PROGRAM` is supported on ASA_FALLBACK_AUTHORIZATION rules, where its period
+//     is limited to one day. Requires `scope`, `period`, and optionally `filters` to
+//     configure the velocity calculation. Available for AUTHORIZATION,
+//     ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event stream rules.
 //   - `PAYMENT_VELOCITY`: ACH payment velocity data, aggregated over the given
 //     scope. Requires `scope`, `period`, and optionally `filters` to configure the
 //     velocity calculation. Available for ACH_PAYMENT_UPDATE event stream rules.
 //   - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions since
 //     the last approval for the card or account. Requires `scope`. Available for
-//     AUTHORIZATION and CARD_TRANSACTION_UPDATE event stream rules.
+//     AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event
+//     stream rules.
 //   - `ACH_PAYMENT_HISTORY`: Windowed settled-amount statistics derived from the
 //     financial account's ACH payment history. Requires `scope`. Available for
 //     ACH_PAYMENT_UPDATE event stream rules.
 //   - `TRANSACTION_HISTORY_SIGNALS`: Behavioral feature state derived from the
 //     entity's transaction history. Requires `scope` to specify whether to load
-//     card, account, or business account history. Available for AUTHORIZATION and
-//     CARD_TRANSACTION_UPDATE event stream rules.
+//     card, account, or business account history. Available for AUTHORIZATION,
+//     ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event stream rules.
 //
 // Union satisfied by [RuleFeatureAuthorizationFeature],
 // [RuleFeatureAuthenticationFeature], [RuleFeatureTokenizationFeature],
@@ -6256,6 +6300,10 @@ type RuleFeatureSpendVelocityFeature struct {
 	// Velocity over the current day since 00:00 / 12 AM in Eastern Time
 	Period VelocityLimitPeriod `json:"period" api:"required"`
 	// The scope the velocity is calculated for
+	//
+	// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+	// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+	// one day.
 	Scope   RuleFeatureSpendVelocityFeatureScope `json:"scope" api:"required"`
 	Type    RuleFeatureSpendVelocityFeatureType  `json:"type" api:"required"`
 	Filters VelocityLimitFilters                 `json:"filters"`
@@ -6287,16 +6335,21 @@ func (r ruleFeatureSpendVelocityFeatureJSON) RawJSON() string {
 func (r RuleFeatureSpendVelocityFeature) implementsRuleFeature() {}
 
 // The scope the velocity is calculated for
+//
+// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+// one day.
 type RuleFeatureSpendVelocityFeatureScope string
 
 const (
 	RuleFeatureSpendVelocityFeatureScopeCard    RuleFeatureSpendVelocityFeatureScope = "CARD"
 	RuleFeatureSpendVelocityFeatureScopeAccount RuleFeatureSpendVelocityFeatureScope = "ACCOUNT"
+	RuleFeatureSpendVelocityFeatureScopeProgram RuleFeatureSpendVelocityFeatureScope = "PROGRAM"
 )
 
 func (r RuleFeatureSpendVelocityFeatureScope) IsKnown() bool {
 	switch r {
-	case RuleFeatureSpendVelocityFeatureScopeCard, RuleFeatureSpendVelocityFeatureScopeAccount:
+	case RuleFeatureSpendVelocityFeatureScopeCard, RuleFeatureSpendVelocityFeatureScopeAccount, RuleFeatureSpendVelocityFeatureScopeProgram:
 		return true
 	}
 	return false
@@ -6692,11 +6745,16 @@ func (r RuleFeatureType) IsKnown() bool {
 }
 
 // The scope the velocity is calculated for
+//
+// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+// one day.
 type RuleFeatureScope string
 
 const (
 	RuleFeatureScopeCard             RuleFeatureScope = "CARD"
 	RuleFeatureScopeAccount          RuleFeatureScope = "ACCOUNT"
+	RuleFeatureScopeProgram          RuleFeatureScope = "PROGRAM"
 	RuleFeatureScopeFinancialAccount RuleFeatureScope = "FINANCIAL_ACCOUNT"
 	RuleFeatureScopeGlobal           RuleFeatureScope = "GLOBAL"
 	RuleFeatureScopeBusinessAccount  RuleFeatureScope = "BUSINESS_ACCOUNT"
@@ -6704,7 +6762,7 @@ const (
 
 func (r RuleFeatureScope) IsKnown() bool {
 	switch r {
-	case RuleFeatureScopeCard, RuleFeatureScopeAccount, RuleFeatureScopeFinancialAccount, RuleFeatureScopeGlobal, RuleFeatureScopeBusinessAccount:
+	case RuleFeatureScopeCard, RuleFeatureScopeAccount, RuleFeatureScopeProgram, RuleFeatureScopeFinancialAccount, RuleFeatureScopeGlobal, RuleFeatureScopeBusinessAccount:
 		return true
 	}
 	return false
@@ -6715,7 +6773,7 @@ func (r RuleFeatureScope) IsKnown() bool {
 // feature provides to the rule at evaluation time.
 //
 //   - `AUTHORIZATION`: The authorization request being evaluated. Only available for
-//     AUTHORIZATION event stream rules.
+//     AUTHORIZATION and ASA_FALLBACK_AUTHORIZATION event stream rules.
 //   - `AUTHENTICATION`: The 3DS authentication request being evaluated. Only
 //     available for THREE_DS_AUTHENTICATION event stream rules.
 //   - `TOKENIZATION`: The tokenization request being evaluated. Only available for
@@ -6729,29 +6787,32 @@ func (r RuleFeatureScope) IsKnown() bool {
 //   - `EXTERNAL_BANK_ACCOUNT`: The external bank account tied to the ACH payment
 //     being evaluated. Only available for ACH_PAYMENT_UPDATE event stream rules.
 //   - `CARD`: The card associated with the event. Available for AUTHORIZATION,
-//     THREE_DS_AUTHENTICATION, and CARD_TRANSACTION_UPDATE event stream rules.
+//     ASA_FALLBACK_AUTHORIZATION, THREE_DS_AUTHENTICATION, and
+//     CARD_TRANSACTION_UPDATE event stream rules.
 //   - `ACCOUNT_HOLDER`: The account holder associated with the event. Available for
-//     AUTHORIZATION, THREE_DS_AUTHENTICATION, CARD_TRANSACTION_UPDATE, and
-//     ACH_PAYMENT_UPDATE event stream rules.
+//     AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, THREE_DS_AUTHENTICATION,
+//     CARD_TRANSACTION_UPDATE, and ACH_PAYMENT_UPDATE event stream rules.
 //   - `IP_METADATA`: IP address metadata for the request. Available for
 //     THREE_DS_AUTHENTICATION event stream rules.
-//   - `SPEND_VELOCITY`: Spend velocity data for the card or account. Requires
-//     `scope`, `period`, and optionally `filters` to configure the velocity
-//     calculation. Available for AUTHORIZATION and CARD_TRANSACTION_UPDATE event
-//     stream rules.
+//   - `SPEND_VELOCITY`: Spend velocity data for the card, account, or program.
+//     `PROGRAM` is supported on ASA_FALLBACK_AUTHORIZATION rules, where its period
+//     is limited to one day. Requires `scope`, `period`, and optionally `filters` to
+//     configure the velocity calculation. Available for AUTHORIZATION,
+//     ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event stream rules.
 //   - `PAYMENT_VELOCITY`: ACH payment velocity data, aggregated over the given
 //     scope. Requires `scope`, `period`, and optionally `filters` to configure the
 //     velocity calculation. Available for ACH_PAYMENT_UPDATE event stream rules.
 //   - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions since
 //     the last approval for the card or account. Requires `scope`. Available for
-//     AUTHORIZATION and CARD_TRANSACTION_UPDATE event stream rules.
+//     AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event
+//     stream rules.
 //   - `ACH_PAYMENT_HISTORY`: Windowed settled-amount statistics derived from the
 //     financial account's ACH payment history. Requires `scope`. Available for
 //     ACH_PAYMENT_UPDATE event stream rules.
 //   - `TRANSACTION_HISTORY_SIGNALS`: Behavioral feature state derived from the
 //     entity's transaction history. Requires `scope` to specify whether to load
-//     card, account, or business account history. Available for AUTHORIZATION and
-//     CARD_TRANSACTION_UPDATE event stream rules.
+//     card, account, or business account history. Available for AUTHORIZATION,
+//     ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event stream rules.
 type RuleFeatureParam struct {
 	Type    param.Field[RuleFeatureType] `json:"type" api:"required"`
 	Filters param.Field[interface{}]     `json:"filters"`
@@ -6760,6 +6821,10 @@ type RuleFeatureParam struct {
 	// Velocity over the current day since 00:00 / 12 AM in Eastern Time
 	Period param.Field[VelocityLimitPeriodUnionParam] `json:"period"`
 	// The scope the velocity is calculated for
+	//
+	// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+	// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+	// one day.
 	Scope param.Field[RuleFeatureScope] `json:"scope"`
 }
 
@@ -6774,7 +6839,7 @@ func (r RuleFeatureParam) implementsRuleFeatureUnionParam() {}
 // feature provides to the rule at evaluation time.
 //
 //   - `AUTHORIZATION`: The authorization request being evaluated. Only available for
-//     AUTHORIZATION event stream rules.
+//     AUTHORIZATION and ASA_FALLBACK_AUTHORIZATION event stream rules.
 //   - `AUTHENTICATION`: The 3DS authentication request being evaluated. Only
 //     available for THREE_DS_AUTHENTICATION event stream rules.
 //   - `TOKENIZATION`: The tokenization request being evaluated. Only available for
@@ -6788,29 +6853,32 @@ func (r RuleFeatureParam) implementsRuleFeatureUnionParam() {}
 //   - `EXTERNAL_BANK_ACCOUNT`: The external bank account tied to the ACH payment
 //     being evaluated. Only available for ACH_PAYMENT_UPDATE event stream rules.
 //   - `CARD`: The card associated with the event. Available for AUTHORIZATION,
-//     THREE_DS_AUTHENTICATION, and CARD_TRANSACTION_UPDATE event stream rules.
+//     ASA_FALLBACK_AUTHORIZATION, THREE_DS_AUTHENTICATION, and
+//     CARD_TRANSACTION_UPDATE event stream rules.
 //   - `ACCOUNT_HOLDER`: The account holder associated with the event. Available for
-//     AUTHORIZATION, THREE_DS_AUTHENTICATION, CARD_TRANSACTION_UPDATE, and
-//     ACH_PAYMENT_UPDATE event stream rules.
+//     AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, THREE_DS_AUTHENTICATION,
+//     CARD_TRANSACTION_UPDATE, and ACH_PAYMENT_UPDATE event stream rules.
 //   - `IP_METADATA`: IP address metadata for the request. Available for
 //     THREE_DS_AUTHENTICATION event stream rules.
-//   - `SPEND_VELOCITY`: Spend velocity data for the card or account. Requires
-//     `scope`, `period`, and optionally `filters` to configure the velocity
-//     calculation. Available for AUTHORIZATION and CARD_TRANSACTION_UPDATE event
-//     stream rules.
+//   - `SPEND_VELOCITY`: Spend velocity data for the card, account, or program.
+//     `PROGRAM` is supported on ASA_FALLBACK_AUTHORIZATION rules, where its period
+//     is limited to one day. Requires `scope`, `period`, and optionally `filters` to
+//     configure the velocity calculation. Available for AUTHORIZATION,
+//     ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event stream rules.
 //   - `PAYMENT_VELOCITY`: ACH payment velocity data, aggregated over the given
 //     scope. Requires `scope`, `period`, and optionally `filters` to configure the
 //     velocity calculation. Available for ACH_PAYMENT_UPDATE event stream rules.
 //   - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions since
 //     the last approval for the card or account. Requires `scope`. Available for
-//     AUTHORIZATION and CARD_TRANSACTION_UPDATE event stream rules.
+//     AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event
+//     stream rules.
 //   - `ACH_PAYMENT_HISTORY`: Windowed settled-amount statistics derived from the
 //     financial account's ACH payment history. Requires `scope`. Available for
 //     ACH_PAYMENT_UPDATE event stream rules.
 //   - `TRANSACTION_HISTORY_SIGNALS`: Behavioral feature state derived from the
 //     entity's transaction history. Requires `scope` to specify whether to load
-//     card, account, or business account history. Available for AUTHORIZATION and
-//     CARD_TRANSACTION_UPDATE event stream rules.
+//     card, account, or business account history. Available for AUTHORIZATION,
+//     ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event stream rules.
 //
 // Satisfied by [RuleFeatureAuthorizationFeatureParam],
 // [RuleFeatureAuthenticationFeatureParam], [RuleFeatureTokenizationFeatureParam],
@@ -6951,6 +7019,10 @@ type RuleFeatureSpendVelocityFeatureParam struct {
 	// Velocity over the current day since 00:00 / 12 AM in Eastern Time
 	Period param.Field[VelocityLimitPeriodUnionParam] `json:"period" api:"required"`
 	// The scope the velocity is calculated for
+	//
+	// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+	// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+	// one day.
 	Scope   param.Field[RuleFeatureSpendVelocityFeatureScope] `json:"scope" api:"required"`
 	Type    param.Field[RuleFeatureSpendVelocityFeatureType]  `json:"type" api:"required"`
 	Filters param.Field[VelocityLimitFiltersParam]            `json:"filters"`
@@ -7047,25 +7119,46 @@ func (r RuleFeatureACHPaymentHistoryFeatureParam) MarshalJSON() (data []byte, er
 func (r RuleFeatureACHPaymentHistoryFeatureParam) implementsRuleFeatureUnionParam() {}
 
 type SpendVelocityFilters struct {
+	// ISO-3166-1 alpha-3 Country Codes to exclude from the velocity calculation.
+	// Transactions matching any of the provided will be excluded from the calculated
+	// velocity.
+	ExcludeCountries []string `json:"exclude_countries" api:"nullable"`
+	// Merchant Category Codes to exclude from the velocity calculation. Transactions
+	// matching this MCC will be excluded from the calculated velocity.
+	ExcludeMccs []string `json:"exclude_mccs" api:"nullable"`
 	// Tag key-value pairs to exclude from the velocity calculation. Transactions
 	// matching all specified tag key-value pairs will be excluded from the calculated
 	// velocity.
 	ExcludeTags map[string]string `json:"exclude_tags" api:"nullable"`
+	// ISO-3166-1 alpha-3 Country Codes to include in the velocity calculation.
+	// Transactions not matching any of the provided will not be included in the
+	// calculated velocity.
+	IncludeCountries []string `json:"include_countries" api:"nullable"`
+	// Merchant Category Codes to include in the velocity calculation. Transactions not
+	// matching this MCC will not be included in the calculated velocity.
+	IncludeMccs []string `json:"include_mccs" api:"nullable"`
+	// PAN entry modes to include in the velocity calculation. Transactions not
+	// matching any of the provided will not be included in the calculated velocity.
+	IncludePanEntryModes []SpendVelocityFiltersIncludePanEntryMode `json:"include_pan_entry_modes" api:"nullable"`
 	// Tag key-value pairs to include in the velocity calculation. Only transactions
 	// matching all specified tag key-value pairs will be included in the calculated
 	// velocity.
 	IncludeTags map[string]string        `json:"include_tags" api:"nullable"`
 	JSON        spendVelocityFiltersJSON `json:"-"`
-	VelocityLimitFilters
 }
 
 // spendVelocityFiltersJSON contains the JSON metadata for the struct
 // [SpendVelocityFilters]
 type spendVelocityFiltersJSON struct {
-	ExcludeTags apijson.Field
-	IncludeTags apijson.Field
-	raw         string
-	ExtraFields map[string]apijson.Field
+	ExcludeCountries     apijson.Field
+	ExcludeMccs          apijson.Field
+	ExcludeTags          apijson.Field
+	IncludeCountries     apijson.Field
+	IncludeMccs          apijson.Field
+	IncludePanEntryModes apijson.Field
+	IncludeTags          apijson.Field
+	raw                  string
+	ExtraFields          map[string]apijson.Field
 }
 
 func (r *SpendVelocityFilters) UnmarshalJSON(data []byte) (err error) {
@@ -7076,16 +7169,60 @@ func (r spendVelocityFiltersJSON) RawJSON() string {
 	return r.raw
 }
 
+type SpendVelocityFiltersIncludePanEntryMode string
+
+const (
+	SpendVelocityFiltersIncludePanEntryModeAutoEntry           SpendVelocityFiltersIncludePanEntryMode = "AUTO_ENTRY"
+	SpendVelocityFiltersIncludePanEntryModeBarCode             SpendVelocityFiltersIncludePanEntryMode = "BAR_CODE"
+	SpendVelocityFiltersIncludePanEntryModeContactless         SpendVelocityFiltersIncludePanEntryMode = "CONTACTLESS"
+	SpendVelocityFiltersIncludePanEntryModeCredentialOnFile    SpendVelocityFiltersIncludePanEntryMode = "CREDENTIAL_ON_FILE"
+	SpendVelocityFiltersIncludePanEntryModeEcommerce           SpendVelocityFiltersIncludePanEntryMode = "ECOMMERCE"
+	SpendVelocityFiltersIncludePanEntryModeErrorKeyed          SpendVelocityFiltersIncludePanEntryMode = "ERROR_KEYED"
+	SpendVelocityFiltersIncludePanEntryModeErrorMagneticStripe SpendVelocityFiltersIncludePanEntryMode = "ERROR_MAGNETIC_STRIPE"
+	SpendVelocityFiltersIncludePanEntryModeIcc                 SpendVelocityFiltersIncludePanEntryMode = "ICC"
+	SpendVelocityFiltersIncludePanEntryModeKeyEntered          SpendVelocityFiltersIncludePanEntryMode = "KEY_ENTERED"
+	SpendVelocityFiltersIncludePanEntryModeMagneticStripe      SpendVelocityFiltersIncludePanEntryMode = "MAGNETIC_STRIPE"
+	SpendVelocityFiltersIncludePanEntryModeManual              SpendVelocityFiltersIncludePanEntryMode = "MANUAL"
+	SpendVelocityFiltersIncludePanEntryModeOcr                 SpendVelocityFiltersIncludePanEntryMode = "OCR"
+	SpendVelocityFiltersIncludePanEntryModeSecureCardless      SpendVelocityFiltersIncludePanEntryMode = "SECURE_CARDLESS"
+	SpendVelocityFiltersIncludePanEntryModeUnspecified         SpendVelocityFiltersIncludePanEntryMode = "UNSPECIFIED"
+	SpendVelocityFiltersIncludePanEntryModeUnknown             SpendVelocityFiltersIncludePanEntryMode = "UNKNOWN"
+)
+
+func (r SpendVelocityFiltersIncludePanEntryMode) IsKnown() bool {
+	switch r {
+	case SpendVelocityFiltersIncludePanEntryModeAutoEntry, SpendVelocityFiltersIncludePanEntryModeBarCode, SpendVelocityFiltersIncludePanEntryModeContactless, SpendVelocityFiltersIncludePanEntryModeCredentialOnFile, SpendVelocityFiltersIncludePanEntryModeEcommerce, SpendVelocityFiltersIncludePanEntryModeErrorKeyed, SpendVelocityFiltersIncludePanEntryModeErrorMagneticStripe, SpendVelocityFiltersIncludePanEntryModeIcc, SpendVelocityFiltersIncludePanEntryModeKeyEntered, SpendVelocityFiltersIncludePanEntryModeMagneticStripe, SpendVelocityFiltersIncludePanEntryModeManual, SpendVelocityFiltersIncludePanEntryModeOcr, SpendVelocityFiltersIncludePanEntryModeSecureCardless, SpendVelocityFiltersIncludePanEntryModeUnspecified, SpendVelocityFiltersIncludePanEntryModeUnknown:
+		return true
+	}
+	return false
+}
+
 type SpendVelocityFiltersParam struct {
+	// ISO-3166-1 alpha-3 Country Codes to exclude from the velocity calculation.
+	// Transactions matching any of the provided will be excluded from the calculated
+	// velocity.
+	ExcludeCountries param.Field[[]string] `json:"exclude_countries"`
+	// Merchant Category Codes to exclude from the velocity calculation. Transactions
+	// matching this MCC will be excluded from the calculated velocity.
+	ExcludeMccs param.Field[[]string] `json:"exclude_mccs"`
 	// Tag key-value pairs to exclude from the velocity calculation. Transactions
 	// matching all specified tag key-value pairs will be excluded from the calculated
 	// velocity.
 	ExcludeTags param.Field[map[string]string] `json:"exclude_tags"`
+	// ISO-3166-1 alpha-3 Country Codes to include in the velocity calculation.
+	// Transactions not matching any of the provided will not be included in the
+	// calculated velocity.
+	IncludeCountries param.Field[[]string] `json:"include_countries"`
+	// Merchant Category Codes to include in the velocity calculation. Transactions not
+	// matching this MCC will not be included in the calculated velocity.
+	IncludeMccs param.Field[[]string] `json:"include_mccs"`
+	// PAN entry modes to include in the velocity calculation. Transactions not
+	// matching any of the provided will not be included in the calculated velocity.
+	IncludePanEntryModes param.Field[[]SpendVelocityFiltersIncludePanEntryMode] `json:"include_pan_entry_modes"`
 	// Tag key-value pairs to include in the velocity calculation. Only transactions
 	// matching all specified tag key-value pairs will be included in the calculated
 	// velocity.
 	IncludeTags param.Field[map[string]string] `json:"include_tags"`
-	VelocityLimitFiltersParam
 }
 
 func (r SpendVelocityFiltersParam) MarshalJSON() (data []byte, err error) {
@@ -7134,6 +7271,10 @@ type VelocityLimitFilters struct {
 	// Merchant Category Codes to exclude from the velocity calculation. Transactions
 	// matching this MCC will be excluded from the calculated velocity.
 	ExcludeMccs []string `json:"exclude_mccs" api:"nullable"`
+	// Tag key-value pairs to exclude from the velocity calculation. Transactions
+	// matching all specified tag key-value pairs will be excluded from the calculated
+	// velocity.
+	ExcludeTags map[string]string `json:"exclude_tags" api:"nullable"`
 	// ISO-3166-1 alpha-3 Country Codes to include in the velocity calculation.
 	// Transactions not matching any of the provided will not be included in the
 	// calculated velocity.
@@ -7144,7 +7285,11 @@ type VelocityLimitFilters struct {
 	// PAN entry modes to include in the velocity calculation. Transactions not
 	// matching any of the provided will not be included in the calculated velocity.
 	IncludePanEntryModes []VelocityLimitFiltersIncludePanEntryMode `json:"include_pan_entry_modes" api:"nullable"`
-	JSON                 velocityLimitFiltersJSON                  `json:"-"`
+	// Tag key-value pairs to include in the velocity calculation. Only transactions
+	// matching all specified tag key-value pairs will be included in the calculated
+	// velocity.
+	IncludeTags map[string]string        `json:"include_tags" api:"nullable"`
+	JSON        velocityLimitFiltersJSON `json:"-"`
 }
 
 // velocityLimitFiltersJSON contains the JSON metadata for the struct
@@ -7152,9 +7297,11 @@ type VelocityLimitFilters struct {
 type velocityLimitFiltersJSON struct {
 	ExcludeCountries     apijson.Field
 	ExcludeMccs          apijson.Field
+	ExcludeTags          apijson.Field
 	IncludeCountries     apijson.Field
 	IncludeMccs          apijson.Field
 	IncludePanEntryModes apijson.Field
+	IncludeTags          apijson.Field
 	raw                  string
 	ExtraFields          map[string]apijson.Field
 }
@@ -7203,6 +7350,10 @@ type VelocityLimitFiltersParam struct {
 	// Merchant Category Codes to exclude from the velocity calculation. Transactions
 	// matching this MCC will be excluded from the calculated velocity.
 	ExcludeMccs param.Field[[]string] `json:"exclude_mccs"`
+	// Tag key-value pairs to exclude from the velocity calculation. Transactions
+	// matching all specified tag key-value pairs will be excluded from the calculated
+	// velocity.
+	ExcludeTags param.Field[map[string]string] `json:"exclude_tags"`
 	// ISO-3166-1 alpha-3 Country Codes to include in the velocity calculation.
 	// Transactions not matching any of the provided will not be included in the
 	// calculated velocity.
@@ -7213,6 +7364,10 @@ type VelocityLimitFiltersParam struct {
 	// PAN entry modes to include in the velocity calculation. Transactions not
 	// matching any of the provided will not be included in the calculated velocity.
 	IncludePanEntryModes param.Field[[]VelocityLimitFiltersIncludePanEntryMode] `json:"include_pan_entry_modes"`
+	// Tag key-value pairs to include in the velocity calculation. Only transactions
+	// matching all specified tag key-value pairs will be included in the calculated
+	// velocity.
+	IncludeTags param.Field[map[string]string] `json:"include_tags"`
 }
 
 func (r VelocityLimitFiltersParam) MarshalJSON() (data []byte, err error) {
@@ -7223,8 +7378,14 @@ type VelocityLimitParams struct {
 	// Velocity over the current day since 00:00 / 12 AM in Eastern Time
 	Period VelocityLimitPeriod `json:"period" api:"required"`
 	// The scope the velocity is calculated for
-	Scope   VelocityLimitParamsScope `json:"scope" api:"required"`
-	Filters VelocityLimitFilters     `json:"filters"`
+	//
+	// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+	// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+	// one day.
+	Scope VelocityLimitParamsScope `json:"scope" api:"required"`
+	// Tags are set after a transaction is decided, so `include_tags` and
+	// `exclude_tags` don't filter the transaction being evaluated.
+	Filters VelocityLimitFilters `json:"filters"`
 	// The maximum amount of spend velocity allowed in the period in minor units (the
 	// smallest unit of a currency, e.g. cents for USD). Transactions exceeding this
 	// limit will be declined.
@@ -7278,16 +7439,21 @@ func (r VelocityLimitParams) implementsAuthRuleDraftVersionParameters() {}
 func (r VelocityLimitParams) implementsAuthRuleVersionParameters() {}
 
 // The scope the velocity is calculated for
+//
+// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+// one day.
 type VelocityLimitParamsScope string
 
 const (
 	VelocityLimitParamsScopeCard    VelocityLimitParamsScope = "CARD"
 	VelocityLimitParamsScopeAccount VelocityLimitParamsScope = "ACCOUNT"
+	VelocityLimitParamsScopeProgram VelocityLimitParamsScope = "PROGRAM"
 )
 
 func (r VelocityLimitParamsScope) IsKnown() bool {
 	switch r {
-	case VelocityLimitParamsScopeCard, VelocityLimitParamsScopeAccount:
+	case VelocityLimitParamsScopeCard, VelocityLimitParamsScopeAccount, VelocityLimitParamsScopeProgram:
 		return true
 	}
 	return false
@@ -7734,6 +7900,7 @@ type AuthRuleV2ListResultsResponse struct {
 	Token string `json:"token" api:"required" format:"uuid"`
 	// This field can have the runtime type of
 	// [[]AuthRuleV2ListResultsResponseAuthorizationResultAction],
+	// [[]AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultAction],
 	// [[]AuthRuleV2ListResultsResponseAuthentication3DsResultAction],
 	// [[]AuthRuleV2ListResultsResponseTokenizationResultAction],
 	// [[]AuthRuleV2ListResultsResponseACHResultAction],
@@ -7792,6 +7959,7 @@ func (r *AuthRuleV2ListResultsResponse) UnmarshalJSON(data []byte) (err error) {
 //
 // Possible runtime types of the union are
 // [AuthRuleV2ListResultsResponseAuthorizationResult],
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResult],
 // [AuthRuleV2ListResultsResponseAuthentication3DSResult],
 // [AuthRuleV2ListResultsResponseTokenizationResult],
 // [AuthRuleV2ListResultsResponseACHResult],
@@ -7804,6 +7972,7 @@ func (r AuthRuleV2ListResultsResponse) AsUnion() AuthRuleV2ListResultsResponseUn
 // Result of an Auth Rule evaluation
 //
 // Union satisfied by [AuthRuleV2ListResultsResponseAuthorizationResult],
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResult],
 // [AuthRuleV2ListResultsResponseAuthentication3DSResult],
 // [AuthRuleV2ListResultsResponseTokenizationResult],
 // [AuthRuleV2ListResultsResponseACHResult],
@@ -7820,6 +7989,10 @@ func init() {
 		apijson.UnionVariant{
 			TypeFilter: gjson.JSON,
 			Type:       reflect.TypeOf(AuthRuleV2ListResultsResponseAuthorizationResult{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResult{}),
 		},
 		apijson.UnionVariant{
 			TypeFilter: gjson.JSON,
@@ -8230,6 +8403,509 @@ const (
 func (r AuthRuleV2ListResultsResponseAuthorizationResultMode) IsKnown() bool {
 	switch r {
 	case AuthRuleV2ListResultsResponseAuthorizationResultModeActive, AuthRuleV2ListResultsResponseAuthorizationResultModeInactive:
+		return true
+	}
+	return false
+}
+
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResult struct {
+	// Globally unique identifier for the evaluation
+	Token string `json:"token" api:"required" format:"uuid"`
+	// Actions returned by the rule evaluation
+	Actions []AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultAction `json:"actions" api:"required"`
+	// The Auth Rule token
+	AuthRuleToken string `json:"auth_rule_token" api:"required" format:"uuid"`
+	// Timestamp of the rule evaluation
+	EvaluationTime time.Time `json:"evaluation_time" api:"required" format:"date-time"`
+	// The event stream during which the rule was evaluated
+	EventStream AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultEventStream `json:"event_stream" api:"required"`
+	// Token of the event that triggered the evaluation
+	EventToken string `json:"event_token" api:"required" format:"uuid"`
+	// The state of the Auth Rule
+	Mode AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultMode `json:"mode" api:"required"`
+	// Version of the rule that was evaluated
+	RuleVersion int64 `json:"rule_version" api:"required"`
+	// The token of the transaction that triggered the rule evaluation
+	TransactionToken string                                                          `json:"transaction_token" api:"required,nullable" format:"uuid"`
+	JSON             authRuleV2ListResultsResponseAsaFallbackAuthorizationResultJSON `json:"-"`
+}
+
+// authRuleV2ListResultsResponseAsaFallbackAuthorizationResultJSON contains the
+// JSON metadata for the struct
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResult]
+type authRuleV2ListResultsResponseAsaFallbackAuthorizationResultJSON struct {
+	Token            apijson.Field
+	Actions          apijson.Field
+	AuthRuleToken    apijson.Field
+	EvaluationTime   apijson.Field
+	EventStream      apijson.Field
+	EventToken       apijson.Field
+	Mode             apijson.Field
+	RuleVersion      apijson.Field
+	TransactionToken apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResult) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r authRuleV2ListResultsResponseAsaFallbackAuthorizationResultJSON) RawJSON() string {
+	return r.raw
+}
+
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResult) implementsAuthRuleV2ListResultsResponse() {
+}
+
+// An applicable fallback rule approves the authorization unless it declines,
+// challenges, or partially approves it, so this action does not change the
+// outcome. It records the rule's explanation in the rule results.
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultAction struct {
+	Type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsType `json:"type" api:"required"`
+	// The amount approved, in the smallest unit of the cardholder billing currency
+	ApprovedAmount int64 `json:"approved_amount"`
+	// The detailed result code explaining the specific reason for the decline
+	Code AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode `json:"code"`
+	// Optional explanation for why this action was taken
+	Explanation string                                                                `json:"explanation"`
+	JSON        authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionJSON `json:"-"`
+	union       AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsUnion
+}
+
+// authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionJSON contains
+// the JSON metadata for the struct
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultAction]
+type authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionJSON struct {
+	Type           apijson.Field
+	ApprovedAmount apijson.Field
+	Code           apijson.Field
+	Explanation    apijson.Field
+	raw            string
+	ExtraFields    map[string]apijson.Field
+}
+
+func (r authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionJSON) RawJSON() string {
+	return r.raw
+}
+
+func (r *AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultAction) UnmarshalJSON(data []byte) (err error) {
+	*r = AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultAction{}
+	err = apijson.UnmarshalRoot(data, &r.union)
+	if err != nil {
+		return err
+	}
+	return apijson.Port(r.union, &r)
+}
+
+// AsUnion returns a
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsUnion]
+// interface which you can cast to the specific types for more type safety.
+//
+// Possible runtime types of the union are
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorization],
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorization],
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorization],
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorization].
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultAction) AsUnion() AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsUnion {
+	return r.union
+}
+
+// An applicable fallback rule approves the authorization unless it declines,
+// challenges, or partially approves it, so this action does not change the
+// outcome. It records the rule's explanation in the rule results.
+//
+// Union satisfied by
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorization],
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorization],
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorization]
+// or
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorization].
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsUnion interface {
+	implementsAuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultAction()
+}
+
+func init() {
+	apijson.RegisterUnion(
+		reflect.TypeOf((*AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsUnion)(nil)).Elem(),
+		"",
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorization{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorization{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorization{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorization{}),
+		},
+	)
+}
+
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorization struct {
+	// The detailed result code explaining the specific reason for the decline
+	Code AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode `json:"code" api:"required"`
+	Type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationType `json:"type" api:"required"`
+	JSON authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationJSON `json:"-"`
+}
+
+// authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorization]
+type authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationJSON struct {
+	Code        apijson.Field
+	Type        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationJSON) RawJSON() string {
+	return r.raw
+}
+
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorization) implementsAuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultAction() {
+}
+
+// The detailed result code explaining the specific reason for the decline
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode string
+
+const (
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAccountDailySpendLimitExceeded              AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "ACCOUNT_DAILY_SPEND_LIMIT_EXCEEDED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAccountDelinquent                           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "ACCOUNT_DELINQUENT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAccountInactive                             AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "ACCOUNT_INACTIVE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAccountLifetimeSpendLimitExceeded           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "ACCOUNT_LIFETIME_SPEND_LIMIT_EXCEEDED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAccountMonthlySpendLimitExceeded            AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "ACCOUNT_MONTHLY_SPEND_LIMIT_EXCEEDED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAccountPaused                               AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "ACCOUNT_PAUSED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAccountUnderReview                          AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "ACCOUNT_UNDER_REVIEW"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAddressIncorrect                            AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "ADDRESS_INCORRECT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeApproved                                    AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "APPROVED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAuthRuleAllowedCountry                      AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "AUTH_RULE_ALLOWED_COUNTRY"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAuthRuleAllowedMcc                          AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "AUTH_RULE_ALLOWED_MCC"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAuthRuleBlockedCountry                      AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "AUTH_RULE_BLOCKED_COUNTRY"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAuthRuleBlockedMcc                          AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "AUTH_RULE_BLOCKED_MCC"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAuthRule                                    AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "AUTH_RULE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardClosed                                  AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CARD_CLOSED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardCryptogramValidationFailure             AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CARD_CRYPTOGRAM_VALIDATION_FAILURE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardExpired                                 AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CARD_EXPIRED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardExpiryDateIncorrect                     AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CARD_EXPIRY_DATE_INCORRECT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardInvalid                                 AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CARD_INVALID"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardNotActivated                            AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CARD_NOT_ACTIVATED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardPaused                                  AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CARD_PAUSED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardPinIncorrect                            AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CARD_PIN_INCORRECT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardRestricted                              AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CARD_RESTRICTED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardSecurityCodeIncorrect                   AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CARD_SECURITY_CODE_INCORRECT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardSpendLimitExceeded                      AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CARD_SPEND_LIMIT_EXCEEDED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeContactCardIssuer                           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CONTACT_CARD_ISSUER"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCustomerAsaTimeout                          AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CUSTOMER_ASA_TIMEOUT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCustomAsaResult                             AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CUSTOM_ASA_RESULT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeDeclined                                    AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "DECLINED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeDoNotHonor                                  AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "DO_NOT_HONOR"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeDriverNumberInvalid                         AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "DRIVER_NUMBER_INVALID"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeFormatError                                 AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "FORMAT_ERROR"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeInsufficientFundingSourceBalance            AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "INSUFFICIENT_FUNDING_SOURCE_BALANCE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeInsufficientFunds                           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "INSUFFICIENT_FUNDS"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeLithicSystemError                           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "LITHIC_SYSTEM_ERROR"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeLithicSystemRateLimit                       AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "LITHIC_SYSTEM_RATE_LIMIT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeMalformedAsaResponse                        AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "MALFORMED_ASA_RESPONSE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeMerchantInvalid                             AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "MERCHANT_INVALID"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeMerchantLockedCardAttemptedElsewhere        AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "MERCHANT_LOCKED_CARD_ATTEMPTED_ELSEWHERE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeMerchantNotPermitted                        AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "MERCHANT_NOT_PERMITTED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeOverReversalAttempted                       AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "OVER_REVERSAL_ATTEMPTED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodePinBlocked                                  AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "PIN_BLOCKED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeProgramCardSpendLimitExceeded               AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "PROGRAM_CARD_SPEND_LIMIT_EXCEEDED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeProgramSuspended                            AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "PROGRAM_SUSPENDED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeProgramUsageRestriction                     AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "PROGRAM_USAGE_RESTRICTION"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeReversalUnmatched                           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "REVERSAL_UNMATCHED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeScaRequired                                 AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "SCA_REQUIRED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeSecurityViolation                           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "SECURITY_VIOLATION"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeSingleUseCardReattempted                    AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "SINGLE_USE_CARD_REATTEMPTED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeSuspectedFraud                              AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "SUSPECTED_FRAUD"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeTransactionInvalid                          AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "TRANSACTION_INVALID"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeTransactionNotPermittedToAcquirerOrTerminal AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "TRANSACTION_NOT_PERMITTED_TO_ACQUIRER_OR_TERMINAL"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeTransactionNotPermittedToIssuerOrCardholder AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "TRANSACTION_NOT_PERMITTED_TO_ISSUER_OR_CARDHOLDER"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeTransactionPreviouslyCompleted              AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "TRANSACTION_PREVIOUSLY_COMPLETED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeUnauthorizedMerchant                        AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "UNAUTHORIZED_MERCHANT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeVehicleNumberInvalid                        AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "VEHICLE_NUMBER_INVALID"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardholderChallenged                        AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CARDHOLDER_CHALLENGED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardholderChallengeFailed                   AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode = "CARDHOLDER_CHALLENGE_FAILED"
+)
+
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCode) IsKnown() bool {
+	switch r {
+	case AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAccountDailySpendLimitExceeded, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAccountDelinquent, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAccountInactive, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAccountLifetimeSpendLimitExceeded, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAccountMonthlySpendLimitExceeded, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAccountPaused, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAccountUnderReview, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAddressIncorrect, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeApproved, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAuthRuleAllowedCountry, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAuthRuleAllowedMcc, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAuthRuleBlockedCountry, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAuthRuleBlockedMcc, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeAuthRule, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardClosed, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardCryptogramValidationFailure, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardExpired, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardExpiryDateIncorrect, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardInvalid, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardNotActivated, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardPaused, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardPinIncorrect, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardRestricted, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardSecurityCodeIncorrect, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardSpendLimitExceeded, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeContactCardIssuer, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCustomerAsaTimeout, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCustomAsaResult, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeDeclined, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeDoNotHonor, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeDriverNumberInvalid, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeFormatError, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeInsufficientFundingSourceBalance, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeInsufficientFunds, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeLithicSystemError, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeLithicSystemRateLimit, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeMalformedAsaResponse, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeMerchantInvalid, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeMerchantLockedCardAttemptedElsewhere, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeMerchantNotPermitted, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeOverReversalAttempted, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodePinBlocked, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeProgramCardSpendLimitExceeded, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeProgramSuspended, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeProgramUsageRestriction, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeReversalUnmatched, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeScaRequired, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeSecurityViolation, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeSingleUseCardReattempted, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeSuspectedFraud, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeTransactionInvalid, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeTransactionNotPermittedToAcquirerOrTerminal, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeTransactionNotPermittedToIssuerOrCardholder, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeTransactionPreviouslyCompleted, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeUnauthorizedMerchant, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeVehicleNumberInvalid, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardholderChallenged, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationCodeCardholderChallengeFailed:
+		return true
+	}
+	return false
+}
+
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationType string
+
+const (
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationTypeDecline AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationType = "DECLINE"
+)
+
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationType) IsKnown() bool {
+	switch r {
+	case AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsDeclineActionAuthorizationTypeDecline:
+		return true
+	}
+	return false
+}
+
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorization struct {
+	Type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorizationType `json:"type" api:"required"`
+	JSON authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorizationJSON `json:"-"`
+}
+
+// authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorization]
+type authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorizationJSON struct {
+	Type        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorizationJSON) RawJSON() string {
+	return r.raw
+}
+
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorization) implementsAuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultAction() {
+}
+
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorizationType string
+
+const (
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorizationTypeChallenge AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorizationType = "CHALLENGE"
+)
+
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorizationType) IsKnown() bool {
+	switch r {
+	case AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsChallengeActionAuthorizationTypeChallenge:
+		return true
+	}
+	return false
+}
+
+// An applicable fallback rule approves the authorization unless it declines,
+// challenges, or partially approves it, so this action does not change the
+// outcome. It records the rule's explanation in the rule results.
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorization struct {
+	Type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorizationType `json:"type" api:"required"`
+	// Optional explanation for why this action was taken
+	Explanation string                                                                                                      `json:"explanation"`
+	JSON        authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorizationJSON `json:"-"`
+}
+
+// authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorization]
+type authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorizationJSON struct {
+	Type        apijson.Field
+	Explanation apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorizationJSON) RawJSON() string {
+	return r.raw
+}
+
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorization) implementsAuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultAction() {
+}
+
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorizationType string
+
+const (
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorizationTypeApprove AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorizationType = "APPROVE"
+)
+
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorizationType) IsKnown() bool {
+	switch r {
+	case AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsApproveActionAsaFallbackAuthorizationTypeApprove:
+		return true
+	}
+	return false
+}
+
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorization struct {
+	// The amount approved, in the smallest unit of the cardholder billing currency
+	ApprovedAmount int64                                                                                                              `json:"approved_amount" api:"required"`
+	Type           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorizationType `json:"type" api:"required"`
+	// Optional explanation for why this action was taken
+	Explanation string                                                                                                             `json:"explanation"`
+	JSON        authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorizationJSON `json:"-"`
+}
+
+// authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorization]
+type authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorizationJSON struct {
+	ApprovedAmount apijson.Field
+	Type           apijson.Field
+	Explanation    apijson.Field
+	raw            string
+	ExtraFields    map[string]apijson.Field
+}
+
+func (r *AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r authRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorizationJSON) RawJSON() string {
+	return r.raw
+}
+
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorization) implementsAuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultAction() {
+}
+
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorizationType string
+
+const (
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorizationTypePartialApprove AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorizationType = "PARTIAL_APPROVE"
+)
+
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorizationType) IsKnown() bool {
+	switch r {
+	case AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsPartialApproveActionAsaFallbackAuthorizationTypePartialApprove:
+		return true
+	}
+	return false
+}
+
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsType string
+
+const (
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsTypeDecline        AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsType = "DECLINE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsTypeChallenge      AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsType = "CHALLENGE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsTypeApprove        AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsType = "APPROVE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsTypePartialApprove AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsType = "PARTIAL_APPROVE"
+)
+
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsType) IsKnown() bool {
+	switch r {
+	case AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsTypeDecline, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsTypeChallenge, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsTypeApprove, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsTypePartialApprove:
+		return true
+	}
+	return false
+}
+
+// The detailed result code explaining the specific reason for the decline
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode string
+
+const (
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAccountDailySpendLimitExceeded              AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "ACCOUNT_DAILY_SPEND_LIMIT_EXCEEDED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAccountDelinquent                           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "ACCOUNT_DELINQUENT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAccountInactive                             AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "ACCOUNT_INACTIVE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAccountLifetimeSpendLimitExceeded           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "ACCOUNT_LIFETIME_SPEND_LIMIT_EXCEEDED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAccountMonthlySpendLimitExceeded            AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "ACCOUNT_MONTHLY_SPEND_LIMIT_EXCEEDED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAccountPaused                               AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "ACCOUNT_PAUSED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAccountUnderReview                          AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "ACCOUNT_UNDER_REVIEW"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAddressIncorrect                            AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "ADDRESS_INCORRECT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeApproved                                    AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "APPROVED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAuthRuleAllowedCountry                      AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "AUTH_RULE_ALLOWED_COUNTRY"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAuthRuleAllowedMcc                          AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "AUTH_RULE_ALLOWED_MCC"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAuthRuleBlockedCountry                      AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "AUTH_RULE_BLOCKED_COUNTRY"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAuthRuleBlockedMcc                          AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "AUTH_RULE_BLOCKED_MCC"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAuthRule                                    AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "AUTH_RULE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardClosed                                  AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CARD_CLOSED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardCryptogramValidationFailure             AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CARD_CRYPTOGRAM_VALIDATION_FAILURE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardExpired                                 AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CARD_EXPIRED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardExpiryDateIncorrect                     AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CARD_EXPIRY_DATE_INCORRECT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardInvalid                                 AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CARD_INVALID"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardNotActivated                            AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CARD_NOT_ACTIVATED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardPaused                                  AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CARD_PAUSED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardPinIncorrect                            AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CARD_PIN_INCORRECT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardRestricted                              AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CARD_RESTRICTED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardSecurityCodeIncorrect                   AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CARD_SECURITY_CODE_INCORRECT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardSpendLimitExceeded                      AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CARD_SPEND_LIMIT_EXCEEDED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeContactCardIssuer                           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CONTACT_CARD_ISSUER"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCustomerAsaTimeout                          AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CUSTOMER_ASA_TIMEOUT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCustomAsaResult                             AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CUSTOM_ASA_RESULT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeDeclined                                    AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "DECLINED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeDoNotHonor                                  AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "DO_NOT_HONOR"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeDriverNumberInvalid                         AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "DRIVER_NUMBER_INVALID"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeFormatError                                 AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "FORMAT_ERROR"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeInsufficientFundingSourceBalance            AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "INSUFFICIENT_FUNDING_SOURCE_BALANCE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeInsufficientFunds                           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "INSUFFICIENT_FUNDS"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeLithicSystemError                           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "LITHIC_SYSTEM_ERROR"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeLithicSystemRateLimit                       AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "LITHIC_SYSTEM_RATE_LIMIT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeMalformedAsaResponse                        AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "MALFORMED_ASA_RESPONSE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeMerchantInvalid                             AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "MERCHANT_INVALID"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeMerchantLockedCardAttemptedElsewhere        AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "MERCHANT_LOCKED_CARD_ATTEMPTED_ELSEWHERE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeMerchantNotPermitted                        AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "MERCHANT_NOT_PERMITTED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeOverReversalAttempted                       AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "OVER_REVERSAL_ATTEMPTED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodePinBlocked                                  AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "PIN_BLOCKED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeProgramCardSpendLimitExceeded               AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "PROGRAM_CARD_SPEND_LIMIT_EXCEEDED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeProgramSuspended                            AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "PROGRAM_SUSPENDED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeProgramUsageRestriction                     AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "PROGRAM_USAGE_RESTRICTION"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeReversalUnmatched                           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "REVERSAL_UNMATCHED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeScaRequired                                 AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "SCA_REQUIRED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeSecurityViolation                           AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "SECURITY_VIOLATION"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeSingleUseCardReattempted                    AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "SINGLE_USE_CARD_REATTEMPTED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeSuspectedFraud                              AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "SUSPECTED_FRAUD"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeTransactionInvalid                          AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "TRANSACTION_INVALID"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeTransactionNotPermittedToAcquirerOrTerminal AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "TRANSACTION_NOT_PERMITTED_TO_ACQUIRER_OR_TERMINAL"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeTransactionNotPermittedToIssuerOrCardholder AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "TRANSACTION_NOT_PERMITTED_TO_ISSUER_OR_CARDHOLDER"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeTransactionPreviouslyCompleted              AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "TRANSACTION_PREVIOUSLY_COMPLETED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeUnauthorizedMerchant                        AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "UNAUTHORIZED_MERCHANT"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeVehicleNumberInvalid                        AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "VEHICLE_NUMBER_INVALID"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardholderChallenged                        AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CARDHOLDER_CHALLENGED"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardholderChallengeFailed                   AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode = "CARDHOLDER_CHALLENGE_FAILED"
+)
+
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCode) IsKnown() bool {
+	switch r {
+	case AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAccountDailySpendLimitExceeded, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAccountDelinquent, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAccountInactive, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAccountLifetimeSpendLimitExceeded, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAccountMonthlySpendLimitExceeded, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAccountPaused, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAccountUnderReview, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAddressIncorrect, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeApproved, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAuthRuleAllowedCountry, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAuthRuleAllowedMcc, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAuthRuleBlockedCountry, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAuthRuleBlockedMcc, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeAuthRule, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardClosed, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardCryptogramValidationFailure, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardExpired, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardExpiryDateIncorrect, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardInvalid, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardNotActivated, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardPaused, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardPinIncorrect, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardRestricted, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardSecurityCodeIncorrect, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardSpendLimitExceeded, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeContactCardIssuer, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCustomerAsaTimeout, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCustomAsaResult, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeDeclined, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeDoNotHonor, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeDriverNumberInvalid, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeFormatError, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeInsufficientFundingSourceBalance, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeInsufficientFunds, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeLithicSystemError, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeLithicSystemRateLimit, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeMalformedAsaResponse, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeMerchantInvalid, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeMerchantLockedCardAttemptedElsewhere, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeMerchantNotPermitted, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeOverReversalAttempted, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodePinBlocked, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeProgramCardSpendLimitExceeded, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeProgramSuspended, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeProgramUsageRestriction, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeReversalUnmatched, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeScaRequired, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeSecurityViolation, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeSingleUseCardReattempted, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeSuspectedFraud, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeTransactionInvalid, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeTransactionNotPermittedToAcquirerOrTerminal, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeTransactionNotPermittedToIssuerOrCardholder, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeTransactionPreviouslyCompleted, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeUnauthorizedMerchant, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeVehicleNumberInvalid, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardholderChallenged, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultActionsCodeCardholderChallengeFailed:
+		return true
+	}
+	return false
+}
+
+// The event stream during which the rule was evaluated
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultEventStream string
+
+const (
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultEventStreamAsaFallbackAuthorization AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultEventStream = "ASA_FALLBACK_AUTHORIZATION"
+)
+
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultEventStream) IsKnown() bool {
+	switch r {
+	case AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultEventStreamAsaFallbackAuthorization:
+		return true
+	}
+	return false
+}
+
+// The state of the Auth Rule
+type AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultMode string
+
+const (
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultModeActive   AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultMode = "ACTIVE"
+	AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultModeInactive AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultMode = "INACTIVE"
+)
+
+func (r AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultMode) IsKnown() bool {
+	switch r {
+	case AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultModeActive, AuthRuleV2ListResultsResponseAsaFallbackAuthorizationResultModeInactive:
 		return true
 	}
 	return false
@@ -9754,18 +10430,19 @@ func (r AuthRuleV2ListResultsResponseACHPaymentUpdateResultMode) IsKnown() bool 
 type AuthRuleV2ListResultsResponseEventStream string
 
 const (
-	AuthRuleV2ListResultsResponseEventStreamAuthorization         AuthRuleV2ListResultsResponseEventStream = "AUTHORIZATION"
-	AuthRuleV2ListResultsResponseEventStreamThreeDSAuthentication AuthRuleV2ListResultsResponseEventStream = "THREE_DS_AUTHENTICATION"
-	AuthRuleV2ListResultsResponseEventStreamTokenization          AuthRuleV2ListResultsResponseEventStream = "TOKENIZATION"
-	AuthRuleV2ListResultsResponseEventStreamACHCreditReceipt      AuthRuleV2ListResultsResponseEventStream = "ACH_CREDIT_RECEIPT"
-	AuthRuleV2ListResultsResponseEventStreamACHDebitReceipt       AuthRuleV2ListResultsResponseEventStream = "ACH_DEBIT_RECEIPT"
-	AuthRuleV2ListResultsResponseEventStreamCardTransactionUpdate AuthRuleV2ListResultsResponseEventStream = "CARD_TRANSACTION_UPDATE"
-	AuthRuleV2ListResultsResponseEventStreamACHPaymentUpdate      AuthRuleV2ListResultsResponseEventStream = "ACH_PAYMENT_UPDATE"
+	AuthRuleV2ListResultsResponseEventStreamAuthorization            AuthRuleV2ListResultsResponseEventStream = "AUTHORIZATION"
+	AuthRuleV2ListResultsResponseEventStreamAsaFallbackAuthorization AuthRuleV2ListResultsResponseEventStream = "ASA_FALLBACK_AUTHORIZATION"
+	AuthRuleV2ListResultsResponseEventStreamThreeDSAuthentication    AuthRuleV2ListResultsResponseEventStream = "THREE_DS_AUTHENTICATION"
+	AuthRuleV2ListResultsResponseEventStreamTokenization             AuthRuleV2ListResultsResponseEventStream = "TOKENIZATION"
+	AuthRuleV2ListResultsResponseEventStreamACHCreditReceipt         AuthRuleV2ListResultsResponseEventStream = "ACH_CREDIT_RECEIPT"
+	AuthRuleV2ListResultsResponseEventStreamACHDebitReceipt          AuthRuleV2ListResultsResponseEventStream = "ACH_DEBIT_RECEIPT"
+	AuthRuleV2ListResultsResponseEventStreamCardTransactionUpdate    AuthRuleV2ListResultsResponseEventStream = "CARD_TRANSACTION_UPDATE"
+	AuthRuleV2ListResultsResponseEventStreamACHPaymentUpdate         AuthRuleV2ListResultsResponseEventStream = "ACH_PAYMENT_UPDATE"
 )
 
 func (r AuthRuleV2ListResultsResponseEventStream) IsKnown() bool {
 	switch r {
-	case AuthRuleV2ListResultsResponseEventStreamAuthorization, AuthRuleV2ListResultsResponseEventStreamThreeDSAuthentication, AuthRuleV2ListResultsResponseEventStreamTokenization, AuthRuleV2ListResultsResponseEventStreamACHCreditReceipt, AuthRuleV2ListResultsResponseEventStreamACHDebitReceipt, AuthRuleV2ListResultsResponseEventStreamCardTransactionUpdate, AuthRuleV2ListResultsResponseEventStreamACHPaymentUpdate:
+	case AuthRuleV2ListResultsResponseEventStreamAuthorization, AuthRuleV2ListResultsResponseEventStreamAsaFallbackAuthorization, AuthRuleV2ListResultsResponseEventStreamThreeDSAuthentication, AuthRuleV2ListResultsResponseEventStreamTokenization, AuthRuleV2ListResultsResponseEventStreamACHCreditReceipt, AuthRuleV2ListResultsResponseEventStreamACHDebitReceipt, AuthRuleV2ListResultsResponseEventStreamCardTransactionUpdate, AuthRuleV2ListResultsResponseEventStreamACHPaymentUpdate:
 		return true
 	}
 	return false
@@ -9838,6 +10515,10 @@ type AuthRuleV2GetFeaturesResponseFeature struct {
 	// Velocity over the current day since 00:00 / 12 AM in Eastern Time
 	Period VelocityLimitPeriod `json:"period" api:"required"`
 	// The scope the velocity is calculated for
+	//
+	// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+	// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+	// one day.
 	Scope AuthRuleV2GetFeaturesResponseFeaturesScope `json:"scope" api:"required"`
 	Value AuthRuleV2GetFeaturesResponseFeaturesValue `json:"value" api:"required"`
 	JSON  authRuleV2GetFeaturesResponseFeatureJSON   `json:"-"`
@@ -9863,16 +10544,21 @@ func (r authRuleV2GetFeaturesResponseFeatureJSON) RawJSON() string {
 }
 
 // The scope the velocity is calculated for
+//
+// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+// one day.
 type AuthRuleV2GetFeaturesResponseFeaturesScope string
 
 const (
 	AuthRuleV2GetFeaturesResponseFeaturesScopeCard    AuthRuleV2GetFeaturesResponseFeaturesScope = "CARD"
 	AuthRuleV2GetFeaturesResponseFeaturesScopeAccount AuthRuleV2GetFeaturesResponseFeaturesScope = "ACCOUNT"
+	AuthRuleV2GetFeaturesResponseFeaturesScopeProgram AuthRuleV2GetFeaturesResponseFeaturesScope = "PROGRAM"
 )
 
 func (r AuthRuleV2GetFeaturesResponseFeaturesScope) IsKnown() bool {
 	switch r {
-	case AuthRuleV2GetFeaturesResponseFeaturesScopeCard, AuthRuleV2GetFeaturesResponseFeaturesScopeAccount:
+	case AuthRuleV2GetFeaturesResponseFeaturesScopeCard, AuthRuleV2GetFeaturesResponseFeaturesScopeAccount, AuthRuleV2GetFeaturesResponseFeaturesScopeProgram:
 		return true
 	}
 	return false
@@ -9980,14 +10666,14 @@ type AuthRuleV2NewParamsBody struct {
 	// several event streams, the effective one is defined by the separate
 	// `event_stream` field.
 	//
-	//   - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+	//   - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `MERCHANT_LOCK`: AUTHORIZATION event stream.
 	//   - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-	//     ACH_PAYMENT_UPDATE event stream.
+	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+	//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-	//     ACH_PAYMENT_UPDATE event stream.
+	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+	//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
 	//     are read-only; `OTHER` cannot be used when creating a rule.
 	Type                  param.Field[AuthRuleV2NewParamsBodyType] `json:"type" api:"required"`
@@ -10065,14 +10751,14 @@ type AuthRuleV2NewParamsBodyRule struct {
 	// several event streams, the effective one is defined by the separate
 	// `event_stream` field.
 	//
-	//   - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+	//   - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `MERCHANT_LOCK`: AUTHORIZATION event stream.
 	//   - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-	//     ACH_PAYMENT_UPDATE event stream.
+	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+	//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-	//     ACH_PAYMENT_UPDATE event stream.
+	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+	//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
 	//     are read-only; `OTHER` cannot be used when creating a rule.
 	Type param.Field[AuthRuleV2NewParamsBodyRuleType] `json:"type" api:"required"`
@@ -10094,10 +10780,12 @@ type AuthRuleV2NewParamsBodyRuleParameters struct {
 	// The TypeScript source code of the rule. Must define a `rule()` function that
 	// accepts the declared features as positional arguments (in the same order as the
 	// `features` array) and returns an array of actions.
-	Code       param.Field[string]                    `json:"code"`
-	Conditions param.Field[interface{}]               `json:"conditions"`
-	Features   param.Field[interface{}]               `json:"features"`
-	Filters    param.Field[VelocityLimitFiltersParam] `json:"filters"`
+	Code       param.Field[string]      `json:"code"`
+	Conditions param.Field[interface{}] `json:"conditions"`
+	Features   param.Field[interface{}] `json:"features"`
+	// Tags are set after a transaction is decided, so `include_tags` and
+	// `exclude_tags` don't filter the transaction being evaluated.
+	Filters param.Field[VelocityLimitFiltersParam] `json:"filters"`
 	// The maximum amount of spend velocity allowed in the period in minor units (the
 	// smallest unit of a currency, e.g. cents for USD). Transactions exceeding this
 	// limit will be declined.
@@ -10123,6 +10811,10 @@ type AuthRuleV2NewParamsBodyRuleParameters struct {
 	// Velocity over the current day since 00:00 / 12 AM in Eastern Time
 	Period param.Field[VelocityLimitPeriodUnionParam] `json:"period"`
 	// The scope the velocity is calculated for
+	//
+	// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+	// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+	// one day.
 	Scope param.Field[AuthRuleV2NewParamsBodyRuleParametersScope] `json:"scope"`
 }
 
@@ -10146,16 +10838,21 @@ type AuthRuleV2NewParamsBodyRuleParametersUnion interface {
 }
 
 // The scope the velocity is calculated for
+//
+// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+// one day.
 type AuthRuleV2NewParamsBodyRuleParametersScope string
 
 const (
 	AuthRuleV2NewParamsBodyRuleParametersScopeCard    AuthRuleV2NewParamsBodyRuleParametersScope = "CARD"
 	AuthRuleV2NewParamsBodyRuleParametersScopeAccount AuthRuleV2NewParamsBodyRuleParametersScope = "ACCOUNT"
+	AuthRuleV2NewParamsBodyRuleParametersScopeProgram AuthRuleV2NewParamsBodyRuleParametersScope = "PROGRAM"
 )
 
 func (r AuthRuleV2NewParamsBodyRuleParametersScope) IsKnown() bool {
 	switch r {
-	case AuthRuleV2NewParamsBodyRuleParametersScopeCard, AuthRuleV2NewParamsBodyRuleParametersScopeAccount:
+	case AuthRuleV2NewParamsBodyRuleParametersScopeCard, AuthRuleV2NewParamsBodyRuleParametersScopeAccount, AuthRuleV2NewParamsBodyRuleParametersScopeProgram:
 		return true
 	}
 	return false
@@ -10166,14 +10863,14 @@ func (r AuthRuleV2NewParamsBodyRuleParametersScope) IsKnown() bool {
 // several event streams, the effective one is defined by the separate
 // `event_stream` field.
 //
-//   - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+//   - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `MERCHANT_LOCK`: AUTHORIZATION event stream.
 //   - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-//     ACH_PAYMENT_UPDATE event stream.
+//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-//     ACH_PAYMENT_UPDATE event stream.
+//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
 //     are read-only; `OTHER` cannot be used when creating a rule.
 type AuthRuleV2NewParamsBodyRuleType string
@@ -10205,14 +10902,14 @@ type AuthRuleV2NewParamsBodyAccountLevelRule struct {
 	// several event streams, the effective one is defined by the separate
 	// `event_stream` field.
 	//
-	//   - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+	//   - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `MERCHANT_LOCK`: AUTHORIZATION event stream.
 	//   - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-	//     ACH_PAYMENT_UPDATE event stream.
+	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+	//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-	//     ACH_PAYMENT_UPDATE event stream.
+	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+	//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
 	//     are read-only; `OTHER` cannot be used when creating a rule.
 	Type param.Field[AuthRuleV2NewParamsBodyAccountLevelRuleType] `json:"type" api:"required"`
@@ -10246,10 +10943,12 @@ type AuthRuleV2NewParamsBodyAccountLevelRuleParameters struct {
 	// The TypeScript source code of the rule. Must define a `rule()` function that
 	// accepts the declared features as positional arguments (in the same order as the
 	// `features` array) and returns an array of actions.
-	Code       param.Field[string]                    `json:"code"`
-	Conditions param.Field[interface{}]               `json:"conditions"`
-	Features   param.Field[interface{}]               `json:"features"`
-	Filters    param.Field[VelocityLimitFiltersParam] `json:"filters"`
+	Code       param.Field[string]      `json:"code"`
+	Conditions param.Field[interface{}] `json:"conditions"`
+	Features   param.Field[interface{}] `json:"features"`
+	// Tags are set after a transaction is decided, so `include_tags` and
+	// `exclude_tags` don't filter the transaction being evaluated.
+	Filters param.Field[VelocityLimitFiltersParam] `json:"filters"`
 	// The maximum amount of spend velocity allowed in the period in minor units (the
 	// smallest unit of a currency, e.g. cents for USD). Transactions exceeding this
 	// limit will be declined.
@@ -10275,6 +10974,10 @@ type AuthRuleV2NewParamsBodyAccountLevelRuleParameters struct {
 	// Velocity over the current day since 00:00 / 12 AM in Eastern Time
 	Period param.Field[VelocityLimitPeriodUnionParam] `json:"period"`
 	// The scope the velocity is calculated for
+	//
+	// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+	// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+	// one day.
 	Scope param.Field[AuthRuleV2NewParamsBodyAccountLevelRuleParametersScope] `json:"scope"`
 }
 
@@ -10298,16 +11001,21 @@ type AuthRuleV2NewParamsBodyAccountLevelRuleParametersUnion interface {
 }
 
 // The scope the velocity is calculated for
+//
+// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+// one day.
 type AuthRuleV2NewParamsBodyAccountLevelRuleParametersScope string
 
 const (
 	AuthRuleV2NewParamsBodyAccountLevelRuleParametersScopeCard    AuthRuleV2NewParamsBodyAccountLevelRuleParametersScope = "CARD"
 	AuthRuleV2NewParamsBodyAccountLevelRuleParametersScopeAccount AuthRuleV2NewParamsBodyAccountLevelRuleParametersScope = "ACCOUNT"
+	AuthRuleV2NewParamsBodyAccountLevelRuleParametersScopeProgram AuthRuleV2NewParamsBodyAccountLevelRuleParametersScope = "PROGRAM"
 )
 
 func (r AuthRuleV2NewParamsBodyAccountLevelRuleParametersScope) IsKnown() bool {
 	switch r {
-	case AuthRuleV2NewParamsBodyAccountLevelRuleParametersScopeCard, AuthRuleV2NewParamsBodyAccountLevelRuleParametersScopeAccount:
+	case AuthRuleV2NewParamsBodyAccountLevelRuleParametersScopeCard, AuthRuleV2NewParamsBodyAccountLevelRuleParametersScopeAccount, AuthRuleV2NewParamsBodyAccountLevelRuleParametersScopeProgram:
 		return true
 	}
 	return false
@@ -10318,14 +11026,14 @@ func (r AuthRuleV2NewParamsBodyAccountLevelRuleParametersScope) IsKnown() bool {
 // several event streams, the effective one is defined by the separate
 // `event_stream` field.
 //
-//   - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+//   - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `MERCHANT_LOCK`: AUTHORIZATION event stream.
 //   - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-//     ACH_PAYMENT_UPDATE event stream.
+//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-//     ACH_PAYMENT_UPDATE event stream.
+//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
 //     are read-only; `OTHER` cannot be used when creating a rule.
 type AuthRuleV2NewParamsBodyAccountLevelRuleType string
@@ -10364,14 +11072,14 @@ type AuthRuleV2NewParamsBodyCardLevelRule struct {
 	// several event streams, the effective one is defined by the separate
 	// `event_stream` field.
 	//
-	//   - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+	//   - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `MERCHANT_LOCK`: AUTHORIZATION event stream.
 	//   - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-	//     ACH_PAYMENT_UPDATE event stream.
+	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+	//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-	//     ACH_PAYMENT_UPDATE event stream.
+	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+	//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
 	//     are read-only; `OTHER` cannot be used when creating a rule.
 	Type param.Field[AuthRuleV2NewParamsBodyCardLevelRuleType] `json:"type" api:"required"`
@@ -10393,10 +11101,12 @@ type AuthRuleV2NewParamsBodyCardLevelRuleParameters struct {
 	// The TypeScript source code of the rule. Must define a `rule()` function that
 	// accepts the declared features as positional arguments (in the same order as the
 	// `features` array) and returns an array of actions.
-	Code       param.Field[string]                    `json:"code"`
-	Conditions param.Field[interface{}]               `json:"conditions"`
-	Features   param.Field[interface{}]               `json:"features"`
-	Filters    param.Field[VelocityLimitFiltersParam] `json:"filters"`
+	Code       param.Field[string]      `json:"code"`
+	Conditions param.Field[interface{}] `json:"conditions"`
+	Features   param.Field[interface{}] `json:"features"`
+	// Tags are set after a transaction is decided, so `include_tags` and
+	// `exclude_tags` don't filter the transaction being evaluated.
+	Filters param.Field[VelocityLimitFiltersParam] `json:"filters"`
 	// The maximum amount of spend velocity allowed in the period in minor units (the
 	// smallest unit of a currency, e.g. cents for USD). Transactions exceeding this
 	// limit will be declined.
@@ -10422,6 +11132,10 @@ type AuthRuleV2NewParamsBodyCardLevelRuleParameters struct {
 	// Velocity over the current day since 00:00 / 12 AM in Eastern Time
 	Period param.Field[VelocityLimitPeriodUnionParam] `json:"period"`
 	// The scope the velocity is calculated for
+	//
+	// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+	// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+	// one day.
 	Scope param.Field[AuthRuleV2NewParamsBodyCardLevelRuleParametersScope] `json:"scope"`
 }
 
@@ -10445,16 +11159,21 @@ type AuthRuleV2NewParamsBodyCardLevelRuleParametersUnion interface {
 }
 
 // The scope the velocity is calculated for
+//
+// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+// one day.
 type AuthRuleV2NewParamsBodyCardLevelRuleParametersScope string
 
 const (
 	AuthRuleV2NewParamsBodyCardLevelRuleParametersScopeCard    AuthRuleV2NewParamsBodyCardLevelRuleParametersScope = "CARD"
 	AuthRuleV2NewParamsBodyCardLevelRuleParametersScopeAccount AuthRuleV2NewParamsBodyCardLevelRuleParametersScope = "ACCOUNT"
+	AuthRuleV2NewParamsBodyCardLevelRuleParametersScopeProgram AuthRuleV2NewParamsBodyCardLevelRuleParametersScope = "PROGRAM"
 )
 
 func (r AuthRuleV2NewParamsBodyCardLevelRuleParametersScope) IsKnown() bool {
 	switch r {
-	case AuthRuleV2NewParamsBodyCardLevelRuleParametersScopeCard, AuthRuleV2NewParamsBodyCardLevelRuleParametersScopeAccount:
+	case AuthRuleV2NewParamsBodyCardLevelRuleParametersScopeCard, AuthRuleV2NewParamsBodyCardLevelRuleParametersScopeAccount, AuthRuleV2NewParamsBodyCardLevelRuleParametersScopeProgram:
 		return true
 	}
 	return false
@@ -10465,14 +11184,14 @@ func (r AuthRuleV2NewParamsBodyCardLevelRuleParametersScope) IsKnown() bool {
 // several event streams, the effective one is defined by the separate
 // `event_stream` field.
 //
-//   - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+//   - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `MERCHANT_LOCK`: AUTHORIZATION event stream.
 //   - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-//     ACH_PAYMENT_UPDATE event stream.
+//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-//     ACH_PAYMENT_UPDATE event stream.
+//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
 //     are read-only; `OTHER` cannot be used when creating a rule.
 type AuthRuleV2NewParamsBodyCardLevelRuleType string
@@ -10510,14 +11229,14 @@ type AuthRuleV2NewParamsBodyProgramLevelRule struct {
 	// several event streams, the effective one is defined by the separate
 	// `event_stream` field.
 	//
-	//   - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+	//   - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `MERCHANT_LOCK`: AUTHORIZATION event stream.
 	//   - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-	//     ACH_PAYMENT_UPDATE event stream.
+	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+	//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-	//     ACH_PAYMENT_UPDATE event stream.
+	//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+	//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 	//   - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
 	//     are read-only; `OTHER` cannot be used when creating a rule.
 	Type param.Field[AuthRuleV2NewParamsBodyProgramLevelRuleType] `json:"type" api:"required"`
@@ -10558,10 +11277,12 @@ type AuthRuleV2NewParamsBodyProgramLevelRuleParameters struct {
 	// The TypeScript source code of the rule. Must define a `rule()` function that
 	// accepts the declared features as positional arguments (in the same order as the
 	// `features` array) and returns an array of actions.
-	Code       param.Field[string]                    `json:"code"`
-	Conditions param.Field[interface{}]               `json:"conditions"`
-	Features   param.Field[interface{}]               `json:"features"`
-	Filters    param.Field[VelocityLimitFiltersParam] `json:"filters"`
+	Code       param.Field[string]      `json:"code"`
+	Conditions param.Field[interface{}] `json:"conditions"`
+	Features   param.Field[interface{}] `json:"features"`
+	// Tags are set after a transaction is decided, so `include_tags` and
+	// `exclude_tags` don't filter the transaction being evaluated.
+	Filters param.Field[VelocityLimitFiltersParam] `json:"filters"`
 	// The maximum amount of spend velocity allowed in the period in minor units (the
 	// smallest unit of a currency, e.g. cents for USD). Transactions exceeding this
 	// limit will be declined.
@@ -10587,6 +11308,10 @@ type AuthRuleV2NewParamsBodyProgramLevelRuleParameters struct {
 	// Velocity over the current day since 00:00 / 12 AM in Eastern Time
 	Period param.Field[VelocityLimitPeriodUnionParam] `json:"period"`
 	// The scope the velocity is calculated for
+	//
+	// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+	// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+	// one day.
 	Scope param.Field[AuthRuleV2NewParamsBodyProgramLevelRuleParametersScope] `json:"scope"`
 }
 
@@ -10610,16 +11335,21 @@ type AuthRuleV2NewParamsBodyProgramLevelRuleParametersUnion interface {
 }
 
 // The scope the velocity is calculated for
+//
+// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+// one day.
 type AuthRuleV2NewParamsBodyProgramLevelRuleParametersScope string
 
 const (
 	AuthRuleV2NewParamsBodyProgramLevelRuleParametersScopeCard    AuthRuleV2NewParamsBodyProgramLevelRuleParametersScope = "CARD"
 	AuthRuleV2NewParamsBodyProgramLevelRuleParametersScopeAccount AuthRuleV2NewParamsBodyProgramLevelRuleParametersScope = "ACCOUNT"
+	AuthRuleV2NewParamsBodyProgramLevelRuleParametersScopeProgram AuthRuleV2NewParamsBodyProgramLevelRuleParametersScope = "PROGRAM"
 )
 
 func (r AuthRuleV2NewParamsBodyProgramLevelRuleParametersScope) IsKnown() bool {
 	switch r {
-	case AuthRuleV2NewParamsBodyProgramLevelRuleParametersScopeCard, AuthRuleV2NewParamsBodyProgramLevelRuleParametersScopeAccount:
+	case AuthRuleV2NewParamsBodyProgramLevelRuleParametersScopeCard, AuthRuleV2NewParamsBodyProgramLevelRuleParametersScopeAccount, AuthRuleV2NewParamsBodyProgramLevelRuleParametersScopeProgram:
 		return true
 	}
 	return false
@@ -10630,14 +11360,14 @@ func (r AuthRuleV2NewParamsBodyProgramLevelRuleParametersScope) IsKnown() bool {
 // several event streams, the effective one is defined by the separate
 // `event_stream` field.
 //
-//   - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+//   - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `MERCHANT_LOCK`: AUTHORIZATION event stream.
 //   - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-//     ACH_PAYMENT_UPDATE event stream.
+//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-//     ACH_PAYMENT_UPDATE event stream.
+//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
 //     are read-only; `OTHER` cannot be used when creating a rule.
 type AuthRuleV2NewParamsBodyProgramLevelRuleType string
@@ -10663,14 +11393,14 @@ func (r AuthRuleV2NewParamsBodyProgramLevelRuleType) IsKnown() bool {
 // several event streams, the effective one is defined by the separate
 // `event_stream` field.
 //
-//   - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+//   - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `MERCHANT_LOCK`: AUTHORIZATION event stream.
 //   - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-//     ACH_PAYMENT_UPDATE event stream.
+//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-//     ACH_PAYMENT_UPDATE event stream.
+//     ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+//     ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
 //   - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
 //     are read-only; `OTHER` cannot be used when creating a rule.
 type AuthRuleV2NewParamsBodyType string
@@ -11063,10 +11793,12 @@ type AuthRuleV2DraftParamsParameters struct {
 	// The TypeScript source code of the rule. Must define a `rule()` function that
 	// accepts the declared features as positional arguments (in the same order as the
 	// `features` array) and returns an array of actions.
-	Code       param.Field[string]                    `json:"code"`
-	Conditions param.Field[interface{}]               `json:"conditions"`
-	Features   param.Field[interface{}]               `json:"features"`
-	Filters    param.Field[VelocityLimitFiltersParam] `json:"filters"`
+	Code       param.Field[string]      `json:"code"`
+	Conditions param.Field[interface{}] `json:"conditions"`
+	Features   param.Field[interface{}] `json:"features"`
+	// Tags are set after a transaction is decided, so `include_tags` and
+	// `exclude_tags` don't filter the transaction being evaluated.
+	Filters param.Field[VelocityLimitFiltersParam] `json:"filters"`
 	// The maximum amount of spend velocity allowed in the period in minor units (the
 	// smallest unit of a currency, e.g. cents for USD). Transactions exceeding this
 	// limit will be declined.
@@ -11092,6 +11824,10 @@ type AuthRuleV2DraftParamsParameters struct {
 	// Velocity over the current day since 00:00 / 12 AM in Eastern Time
 	Period param.Field[VelocityLimitPeriodUnionParam] `json:"period"`
 	// The scope the velocity is calculated for
+	//
+	// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+	// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+	// one day.
 	Scope param.Field[AuthRuleV2DraftParamsParametersScope] `json:"scope"`
 }
 
@@ -11114,16 +11850,21 @@ type AuthRuleV2DraftParamsParametersUnion interface {
 }
 
 // The scope the velocity is calculated for
+//
+// `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+// it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+// one day.
 type AuthRuleV2DraftParamsParametersScope string
 
 const (
 	AuthRuleV2DraftParamsParametersScopeCard    AuthRuleV2DraftParamsParametersScope = "CARD"
 	AuthRuleV2DraftParamsParametersScopeAccount AuthRuleV2DraftParamsParametersScope = "ACCOUNT"
+	AuthRuleV2DraftParamsParametersScopeProgram AuthRuleV2DraftParamsParametersScope = "PROGRAM"
 )
 
 func (r AuthRuleV2DraftParamsParametersScope) IsKnown() bool {
 	switch r {
-	case AuthRuleV2DraftParamsParametersScopeCard, AuthRuleV2DraftParamsParametersScopeAccount:
+	case AuthRuleV2DraftParamsParametersScopeCard, AuthRuleV2DraftParamsParametersScopeAccount, AuthRuleV2DraftParamsParametersScopeProgram:
 		return true
 	}
 	return false
