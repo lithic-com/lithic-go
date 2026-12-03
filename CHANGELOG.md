@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.122.0](https://github.com/lithic-com/lithic-go/compare/v0.121.0...v0.122.0) (2026-12-03)
+
+
+### Features
+
+* **api:** add AMEX to dispute network enum ([133325e](https://github.com/lithic-com/lithic-go/commit/133325ec3ba513e9c1effddcd8ecef5b295d9285))
+* **api:** add decision_made_by and new rule result values to card transaction events ([e2d8a8f](https://github.com/lithic-com/lithic-go/commit/e2d8a8f88ff382e2d77e21d268dc6ab0486bc8f0))
+* **api:** add FINAL_CHARGEBACK type to settlement detail records for American Express ([3db0c89](https://github.com/lithic-com/lithic-go/commit/3db0c8988dbb6930d43d6025268db0919c152cb6))
+* **api:** add MONEYPASS and NYCE values to transaction and authorization network enums ([4c17edd](https://github.com/lithic-com/lithic-go/commit/4c17eddf4eaa7466563b90de03637c427195d156))
+* **api:** Document UTC end-of-month card expiry cutoff ([d7147d7](https://github.com/lithic-com/lithic-go/commit/d7147d700039ec45ca091e0230ff66a476cc9eef))
+* **api:** Drop the Fraud Command requirement from IS_DOMESTIC in the hold adjustment guide ([#1543](https://github.com/lithic-com/lithic-go/issues/1543)) ([0b612ab](https://github.com/lithic-com/lithic-go/commit/0b612abc403089937f23c68ec628dedc46f2ef69))
+* **api:** Fix statement amount_due.amount description ([640c2b2](https://github.com/lithic-com/lithic-go/commit/640c2b2945b3826f54f710383d46b1438a83966a))
+* **api:** support Idempotency-Key header on requests and accept non-UUID keys up to 255 chars ([235f2db](https://github.com/lithic-com/lithic-go/commit/235f2db0742a873cec0306f84c5120b8a997ec52))
+
+
+### Bug Fixes
+
+* **api:** limit memo to 512 characters on hold and external payment requests ([26e9932](https://github.com/lithic-com/lithic-go/commit/26e993271dccaef5bf30c8e2e52d6a6515a448df))
+* **api:** limit memo to 512 characters when creating or reversing management operations ([70e3178](https://github.com/lithic-com/lithic-go/commit/70e317870b793f41bb732679b4c89be1ceaeb83f))
+* **api:** remove ATM_DEPOSIT_MISSING from claim reason enum in claim webhook events ([6b5b561](https://github.com/lithic-com/lithic-go/commit/6b5b5612e23b36aa64d3fc98b7611b6f662a9d10))
+
+
+### Documentation
+
+* **api:** clarify auth rule draft version state and error cover dry run of typescript rules ([870f3c3](https://github.com/lithic-com/lithic-go/commit/870f3c3c3d6de078b42631ffc94a132b57c552ac))
+* **api:** clarify when dispute claims can be submitted in outstanding_requirements description ([f275af5](https://github.com/lithic-com/lithic-go/commit/f275af5f5dcee228ec59049bc86b76d3b592c0db))
+
 ## [0.121.0](https://github.com/lithic-com/lithic-go/compare/v0.120.0...v0.121.0) (2026-11-09)
 
 
