@@ -11728,6 +11728,12 @@ type AuthRuleV2ListParams struct {
 	AccountToken param.Field[string] `query:"account_token" format:"uuid"`
 	// Only return Auth Rules that are bound to the provided business account token.
 	BusinessAccountToken param.Field[string] `query:"business_account_token" format:"uuid"`
+	// Only return Auth Rules that would apply to a card carrying all of these tags,
+	// e.g. `card_tags[segment]=gold&card_tags[region]=eu`. Returns rules bound to any
+	// of the tags and leaves out rules that exclude one of them. Each key may be given
+	// once, with up to 10 keys. Cannot be combined with `card_token`, `account_token`
+	// or `business_account_token`.
+	CardTags param.Field[map[string]string] `query:"card_tags"`
 	// Only return Auth Rules that are bound to the provided card token.
 	CardToken param.Field[string] `query:"card_token" format:"uuid"`
 	// A cursor representing an item's token before which a page of results should end.

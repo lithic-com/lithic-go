@@ -90,13 +90,16 @@ func TestAuthRuleV2ListWithOptionalParams(t *testing.T) {
 	_, err := client.AuthRules.V2.List(context.TODO(), lithic.AuthRuleV2ListParams{
 		AccountToken:         lithic.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
 		BusinessAccountToken: lithic.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-		CardToken:            lithic.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-		EndingBefore:         lithic.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-		EventStream:          lithic.F(lithic.EventStreamAuthorization),
-		EventStreams:         lithic.F([]lithic.EventStream{lithic.EventStreamAuthorization}),
-		PageSize:             lithic.F(int64(1)),
-		Scope:                lithic.F(lithic.AuthRuleV2ListParamsScopeProgram),
-		StartingAfter:        lithic.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+		CardTags: lithic.F(map[string]string{
+			"foo": "x",
+		}),
+		CardToken:     lithic.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+		EndingBefore:  lithic.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+		EventStream:   lithic.F(lithic.EventStreamAuthorization),
+		EventStreams:  lithic.F([]lithic.EventStream{lithic.EventStreamAuthorization}),
+		PageSize:      lithic.F(int64(1)),
+		Scope:         lithic.F(lithic.AuthRuleV2ListParamsScopeProgram),
+		StartingAfter: lithic.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
 	})
 	if err != nil {
 		var apierr *lithic.Error
