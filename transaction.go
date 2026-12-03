@@ -1060,7 +1060,21 @@ type TransactionEvent struct {
 	Amount  int64                    `json:"amount" api:"required"`
 	Amounts TransactionEventsAmounts `json:"amounts" api:"required"`
 	// RFC 3339 date and time this event entered the system. UTC time zone.
-	Created         time.Time                         `json:"created" api:"required" format:"date-time"`
+	Created time.Time `json:"created" api:"required" format:"date-time"`
+	// Who decided this authorization. Null when the event carries no authorization
+	// decision.
+	//
+	//   - `CUSTOMER_ENDPOINT`: your ASA endpoint. This includes a decline because your
+	//     endpoint did not return a decision and ASA fallback rules did not decide.
+	//   - `CUSTOMER_RULES`: one of your Auth Rules.
+	//   - `LITHIC_RULES`: Lithic, for example an account or card state check, a
+	//     Lithic-managed rule, or an approval with no ASA endpoint and no rule that
+	//     declined or challenged.
+	//   - `ASA_FALLBACK_RULES`: ASA fallback rules, because a decision could not be
+	//     obtained from your ASA endpoint. On approved events, `detailed_results` also
+	//     includes the ASA failure that triggered fallback, for example
+	//     `["APPROVED", "CUSTOMER_ASA_TIMEOUT"]`.
+	DecisionMadeBy  TransactionEventsDecisionMadeBy   `json:"decision_made_by" api:"required,nullable"`
 	DetailedResults []TransactionEventsDetailedResult `json:"detailed_results" api:"required"`
 	// Indicates whether the transaction event is a credit or debit to the account.
 	EffectivePolarity TransactionEventsEffectivePolarity `json:"effective_polarity" api:"required"`
@@ -1090,6 +1104,7 @@ type transactionEventJSON struct {
 	Amount              apijson.Field
 	Amounts             apijson.Field
 	Created             apijson.Field
+	DecisionMadeBy      apijson.Field
 	DetailedResults     apijson.Field
 	EffectivePolarity   apijson.Field
 	NetworkInfo         apijson.Field
@@ -1216,6 +1231,36 @@ func (r *TransactionEventsAmountsSettlement) UnmarshalJSON(data []byte) (err err
 
 func (r transactionEventsAmountsSettlementJSON) RawJSON() string {
 	return r.raw
+}
+
+// Who decided this authorization. Null when the event carries no authorization
+// decision.
+//
+//   - `CUSTOMER_ENDPOINT`: your ASA endpoint. This includes a decline because your
+//     endpoint did not return a decision and ASA fallback rules did not decide.
+//   - `CUSTOMER_RULES`: one of your Auth Rules.
+//   - `LITHIC_RULES`: Lithic, for example an account or card state check, a
+//     Lithic-managed rule, or an approval with no ASA endpoint and no rule that
+//     declined or challenged.
+//   - `ASA_FALLBACK_RULES`: ASA fallback rules, because a decision could not be
+//     obtained from your ASA endpoint. On approved events, `detailed_results` also
+//     includes the ASA failure that triggered fallback, for example
+//     `["APPROVED", "CUSTOMER_ASA_TIMEOUT"]`.
+type TransactionEventsDecisionMadeBy string
+
+const (
+	TransactionEventsDecisionMadeByCustomerEndpoint TransactionEventsDecisionMadeBy = "CUSTOMER_ENDPOINT"
+	TransactionEventsDecisionMadeByCustomerRules    TransactionEventsDecisionMadeBy = "CUSTOMER_RULES"
+	TransactionEventsDecisionMadeByLithicRules      TransactionEventsDecisionMadeBy = "LITHIC_RULES"
+	TransactionEventsDecisionMadeByAsaFallbackRules TransactionEventsDecisionMadeBy = "ASA_FALLBACK_RULES"
+)
+
+func (r TransactionEventsDecisionMadeBy) IsKnown() bool {
+	switch r {
+	case TransactionEventsDecisionMadeByCustomerEndpoint, TransactionEventsDecisionMadeByCustomerRules, TransactionEventsDecisionMadeByLithicRules, TransactionEventsDecisionMadeByAsaFallbackRules:
+		return true
+	}
+	return false
 }
 
 type TransactionEventsDetailedResult string
@@ -1514,16 +1559,19 @@ func (r TransactionEventsResult) IsKnown() bool {
 }
 
 type TransactionEventsRuleResult struct {
-	// The Auth Rule Token associated with the rule from which the decline originated.
-	// If this is set to null, then the decline was not associated with a
-	// customer-configured Auth Rule. This may happen in cases where a transaction is
-	// declined due to a Lithic-configured security or compliance rule, for example.
+	// The Auth Rule Token associated with the rule. If this is set to null, then the
+	// result was not associated with a customer-configured Auth Rule. This may happen
+	// in cases where a transaction is declined due to a Lithic-configured security or
+	// compliance rule, for example.
 	AuthRuleToken string `json:"auth_rule_token" api:"required,nullable" format:"uuid"`
-	// A human-readable explanation outlining the motivation for the rule's decline.
+	// A human-readable explanation of the rule's result, if the rule provided one.
 	Explanation string `json:"explanation" api:"required,nullable"`
 	// The name for the rule, if any was configured.
 	Name string `json:"name" api:"required,nullable"`
-	// The detailed_result associated with this rule's decline.
+	// The rule's outcome. `APPROVED` when the rule approved, `PARTIALLY_APPROVED` when
+	// it approved part of the amount, `HOLD_ADJUSTED` when it adjusted the hold, and
+	// otherwise the detailed_result of its challenge or decline. `PARTIALLY_APPROVED`
+	// and `HOLD_ADJUSTED` only appear here; the event itself reports `APPROVED`.
 	Result TransactionEventsRuleResultsResult `json:"result" api:"required"`
 	JSON   transactionEventsRuleResultJSON    `json:"-"`
 }
@@ -1547,7 +1595,10 @@ func (r transactionEventsRuleResultJSON) RawJSON() string {
 	return r.raw
 }
 
-// The detailed_result associated with this rule's decline.
+// The rule's outcome. `APPROVED` when the rule approved, `PARTIALLY_APPROVED` when
+// it approved part of the amount, `HOLD_ADJUSTED` when it adjusted the hold, and
+// otherwise the detailed_result of its challenge or decline. `PARTIALLY_APPROVED`
+// and `HOLD_ADJUSTED` only appear here; the event itself reports `APPROVED`.
 type TransactionEventsRuleResultsResult string
 
 const (
@@ -1609,11 +1660,13 @@ const (
 	TransactionEventsRuleResultsResultVehicleNumberInvalid                        TransactionEventsRuleResultsResult = "VEHICLE_NUMBER_INVALID"
 	TransactionEventsRuleResultsResultCardholderChallenged                        TransactionEventsRuleResultsResult = "CARDHOLDER_CHALLENGED"
 	TransactionEventsRuleResultsResultCardholderChallengeFailed                   TransactionEventsRuleResultsResult = "CARDHOLDER_CHALLENGE_FAILED"
+	TransactionEventsRuleResultsResultPartiallyApproved                           TransactionEventsRuleResultsResult = "PARTIALLY_APPROVED"
+	TransactionEventsRuleResultsResultHoldAdjusted                                TransactionEventsRuleResultsResult = "HOLD_ADJUSTED"
 )
 
 func (r TransactionEventsRuleResultsResult) IsKnown() bool {
 	switch r {
-	case TransactionEventsRuleResultsResultAccountDailySpendLimitExceeded, TransactionEventsRuleResultsResultAccountDelinquent, TransactionEventsRuleResultsResultAccountInactive, TransactionEventsRuleResultsResultAccountLifetimeSpendLimitExceeded, TransactionEventsRuleResultsResultAccountMonthlySpendLimitExceeded, TransactionEventsRuleResultsResultAccountPaused, TransactionEventsRuleResultsResultAccountUnderReview, TransactionEventsRuleResultsResultAddressIncorrect, TransactionEventsRuleResultsResultApproved, TransactionEventsRuleResultsResultAuthRuleAllowedCountry, TransactionEventsRuleResultsResultAuthRuleAllowedMcc, TransactionEventsRuleResultsResultAuthRuleBlockedCountry, TransactionEventsRuleResultsResultAuthRuleBlockedMcc, TransactionEventsRuleResultsResultAuthRule, TransactionEventsRuleResultsResultCardClosed, TransactionEventsRuleResultsResultCardCryptogramValidationFailure, TransactionEventsRuleResultsResultCardExpired, TransactionEventsRuleResultsResultCardExpiryDateIncorrect, TransactionEventsRuleResultsResultCardInvalid, TransactionEventsRuleResultsResultCardNotActivated, TransactionEventsRuleResultsResultCardPaused, TransactionEventsRuleResultsResultCardPinIncorrect, TransactionEventsRuleResultsResultCardRestricted, TransactionEventsRuleResultsResultCardSecurityCodeIncorrect, TransactionEventsRuleResultsResultCardSpendLimitExceeded, TransactionEventsRuleResultsResultContactCardIssuer, TransactionEventsRuleResultsResultCustomerAsaTimeout, TransactionEventsRuleResultsResultCustomAsaResult, TransactionEventsRuleResultsResultDeclined, TransactionEventsRuleResultsResultDoNotHonor, TransactionEventsRuleResultsResultDriverNumberInvalid, TransactionEventsRuleResultsResultFormatError, TransactionEventsRuleResultsResultInsufficientFundingSourceBalance, TransactionEventsRuleResultsResultInsufficientFunds, TransactionEventsRuleResultsResultLithicSystemError, TransactionEventsRuleResultsResultLithicSystemRateLimit, TransactionEventsRuleResultsResultMalformedAsaResponse, TransactionEventsRuleResultsResultMerchantInvalid, TransactionEventsRuleResultsResultMerchantLockedCardAttemptedElsewhere, TransactionEventsRuleResultsResultMerchantNotPermitted, TransactionEventsRuleResultsResultOverReversalAttempted, TransactionEventsRuleResultsResultPinBlocked, TransactionEventsRuleResultsResultProgramCardSpendLimitExceeded, TransactionEventsRuleResultsResultProgramSuspended, TransactionEventsRuleResultsResultProgramUsageRestriction, TransactionEventsRuleResultsResultReversalUnmatched, TransactionEventsRuleResultsResultScaRequired, TransactionEventsRuleResultsResultSecurityViolation, TransactionEventsRuleResultsResultSingleUseCardReattempted, TransactionEventsRuleResultsResultSuspectedFraud, TransactionEventsRuleResultsResultTransactionInvalid, TransactionEventsRuleResultsResultTransactionNotPermittedToAcquirerOrTerminal, TransactionEventsRuleResultsResultTransactionNotPermittedToIssuerOrCardholder, TransactionEventsRuleResultsResultTransactionPreviouslyCompleted, TransactionEventsRuleResultsResultUnauthorizedMerchant, TransactionEventsRuleResultsResultVehicleNumberInvalid, TransactionEventsRuleResultsResultCardholderChallenged, TransactionEventsRuleResultsResultCardholderChallengeFailed:
+	case TransactionEventsRuleResultsResultAccountDailySpendLimitExceeded, TransactionEventsRuleResultsResultAccountDelinquent, TransactionEventsRuleResultsResultAccountInactive, TransactionEventsRuleResultsResultAccountLifetimeSpendLimitExceeded, TransactionEventsRuleResultsResultAccountMonthlySpendLimitExceeded, TransactionEventsRuleResultsResultAccountPaused, TransactionEventsRuleResultsResultAccountUnderReview, TransactionEventsRuleResultsResultAddressIncorrect, TransactionEventsRuleResultsResultApproved, TransactionEventsRuleResultsResultAuthRuleAllowedCountry, TransactionEventsRuleResultsResultAuthRuleAllowedMcc, TransactionEventsRuleResultsResultAuthRuleBlockedCountry, TransactionEventsRuleResultsResultAuthRuleBlockedMcc, TransactionEventsRuleResultsResultAuthRule, TransactionEventsRuleResultsResultCardClosed, TransactionEventsRuleResultsResultCardCryptogramValidationFailure, TransactionEventsRuleResultsResultCardExpired, TransactionEventsRuleResultsResultCardExpiryDateIncorrect, TransactionEventsRuleResultsResultCardInvalid, TransactionEventsRuleResultsResultCardNotActivated, TransactionEventsRuleResultsResultCardPaused, TransactionEventsRuleResultsResultCardPinIncorrect, TransactionEventsRuleResultsResultCardRestricted, TransactionEventsRuleResultsResultCardSecurityCodeIncorrect, TransactionEventsRuleResultsResultCardSpendLimitExceeded, TransactionEventsRuleResultsResultContactCardIssuer, TransactionEventsRuleResultsResultCustomerAsaTimeout, TransactionEventsRuleResultsResultCustomAsaResult, TransactionEventsRuleResultsResultDeclined, TransactionEventsRuleResultsResultDoNotHonor, TransactionEventsRuleResultsResultDriverNumberInvalid, TransactionEventsRuleResultsResultFormatError, TransactionEventsRuleResultsResultInsufficientFundingSourceBalance, TransactionEventsRuleResultsResultInsufficientFunds, TransactionEventsRuleResultsResultLithicSystemError, TransactionEventsRuleResultsResultLithicSystemRateLimit, TransactionEventsRuleResultsResultMalformedAsaResponse, TransactionEventsRuleResultsResultMerchantInvalid, TransactionEventsRuleResultsResultMerchantLockedCardAttemptedElsewhere, TransactionEventsRuleResultsResultMerchantNotPermitted, TransactionEventsRuleResultsResultOverReversalAttempted, TransactionEventsRuleResultsResultPinBlocked, TransactionEventsRuleResultsResultProgramCardSpendLimitExceeded, TransactionEventsRuleResultsResultProgramSuspended, TransactionEventsRuleResultsResultProgramUsageRestriction, TransactionEventsRuleResultsResultReversalUnmatched, TransactionEventsRuleResultsResultScaRequired, TransactionEventsRuleResultsResultSecurityViolation, TransactionEventsRuleResultsResultSingleUseCardReattempted, TransactionEventsRuleResultsResultSuspectedFraud, TransactionEventsRuleResultsResultTransactionInvalid, TransactionEventsRuleResultsResultTransactionNotPermittedToAcquirerOrTerminal, TransactionEventsRuleResultsResultTransactionNotPermittedToIssuerOrCardholder, TransactionEventsRuleResultsResultTransactionPreviouslyCompleted, TransactionEventsRuleResultsResultUnauthorizedMerchant, TransactionEventsRuleResultsResultVehicleNumberInvalid, TransactionEventsRuleResultsResultCardholderChallenged, TransactionEventsRuleResultsResultCardholderChallengeFailed, TransactionEventsRuleResultsResultPartiallyApproved, TransactionEventsRuleResultsResultHoldAdjusted:
 		return true
 	}
 	return false
