@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.123.0](https://github.com/lithic-com/lithic-go/compare/v0.122.0...v0.123.0) (2026-12-04)
+
+
+### Features
+
+* **api:** add card_tags filter to list auth rules endpoint ([2730c46](https://github.com/lithic-com/lithic-go/commit/2730c46e3b5a2c3f6e6a1d0e18d464ea7d67b49f))
+* **api:** add FINAL_CHARGEBACK stage to dispute financial events for American Express disputes ([ef1ba1d](https://github.com/lithic-com/lithic-go/commit/ef1ba1d4da1908cb8c49a720e8716f5b82a1f9c6))
+
+
+### Bug Fixes
+
+* **api:** remove AVG and STDEV transaction amount attributes from auth rule conditions ([65ed661](https://github.com/lithic-com/lithic-go/commit/65ed661822841841c661091bfb70a5ab16603426))
+
 ## [0.122.0](https://github.com/lithic-com/lithic-go/compare/v0.121.0...v0.122.0) (2026-12-03)
 
 
