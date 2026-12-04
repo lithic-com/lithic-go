@@ -415,7 +415,9 @@ type DisputeV2EventsFinancialEventData struct {
 	Amount int64 `json:"amount" api:"required"`
 	// Direction of funds flow
 	Polarity DisputeV2EventsFinancialEventDataPolarity `json:"polarity" api:"required"`
-	// Stage at which the financial event occurred
+	// Stage at which the financial event occurred. `FINAL_CHARGEBACK` applies to
+	// American Express only, where the issuer disputes the representment and liability
+	// moves back to the acquirer
 	Stage DisputeV2EventsFinancialEventDataStage `json:"stage" api:"required"`
 	JSON  disputeV2EventsFinancialEventDataJSON  `json:"-"`
 }
@@ -454,20 +456,23 @@ func (r DisputeV2EventsFinancialEventDataPolarity) IsKnown() bool {
 	return false
 }
 
-// Stage at which the financial event occurred
+// Stage at which the financial event occurred. `FINAL_CHARGEBACK` applies to
+// American Express only, where the issuer disputes the representment and liability
+// moves back to the acquirer
 type DisputeV2EventsFinancialEventDataStage string
 
 const (
-	DisputeV2EventsFinancialEventDataStageChargeback     DisputeV2EventsFinancialEventDataStage = "CHARGEBACK"
-	DisputeV2EventsFinancialEventDataStageRepresentment  DisputeV2EventsFinancialEventDataStage = "REPRESENTMENT"
-	DisputeV2EventsFinancialEventDataStagePrearbitration DisputeV2EventsFinancialEventDataStage = "PREARBITRATION"
-	DisputeV2EventsFinancialEventDataStageArbitration    DisputeV2EventsFinancialEventDataStage = "ARBITRATION"
-	DisputeV2EventsFinancialEventDataStageCollaboration  DisputeV2EventsFinancialEventDataStage = "COLLABORATION"
+	DisputeV2EventsFinancialEventDataStageChargeback      DisputeV2EventsFinancialEventDataStage = "CHARGEBACK"
+	DisputeV2EventsFinancialEventDataStageRepresentment   DisputeV2EventsFinancialEventDataStage = "REPRESENTMENT"
+	DisputeV2EventsFinancialEventDataStageFinalChargeback DisputeV2EventsFinancialEventDataStage = "FINAL_CHARGEBACK"
+	DisputeV2EventsFinancialEventDataStagePrearbitration  DisputeV2EventsFinancialEventDataStage = "PREARBITRATION"
+	DisputeV2EventsFinancialEventDataStageArbitration     DisputeV2EventsFinancialEventDataStage = "ARBITRATION"
+	DisputeV2EventsFinancialEventDataStageCollaboration   DisputeV2EventsFinancialEventDataStage = "COLLABORATION"
 )
 
 func (r DisputeV2EventsFinancialEventDataStage) IsKnown() bool {
 	switch r {
-	case DisputeV2EventsFinancialEventDataStageChargeback, DisputeV2EventsFinancialEventDataStageRepresentment, DisputeV2EventsFinancialEventDataStagePrearbitration, DisputeV2EventsFinancialEventDataStageArbitration, DisputeV2EventsFinancialEventDataStageCollaboration:
+	case DisputeV2EventsFinancialEventDataStageChargeback, DisputeV2EventsFinancialEventDataStageRepresentment, DisputeV2EventsFinancialEventDataStageFinalChargeback, DisputeV2EventsFinancialEventDataStagePrearbitration, DisputeV2EventsFinancialEventDataStageArbitration, DisputeV2EventsFinancialEventDataStageCollaboration:
 		return true
 	}
 	return false
