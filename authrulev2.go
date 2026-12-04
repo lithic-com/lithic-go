@@ -1160,7 +1160,7 @@ type AuthRuleCondition struct {
 	//     (PAN) was entered. Valid values are `AUTO_ENTRY`, `BAR_CODE`, `CONTACTLESS`,
 	//     `ECOMMERCE`, `ERROR_KEYED`, `ERROR_MAGNETIC_STRIPE`, `ICC`, `KEY_ENTERED`,
 	//     `MAGNETIC_STRIPE`, `MANUAL`, `OCR`, `SECURE_CARDLESS`, `UNSPECIFIED`,
-	//     `UNKNOWN`, `CREDENTIAL_ON_FILE`, or `ECOMMERCE`.
+	//     `UNKNOWN`, or `CREDENTIAL_ON_FILE`.
 	//   - `TRANSACTION_AMOUNT`: The base transaction amount (in cents) plus the acquirer
 	//     fee field in the settlement/cardholder billing currency. This is the amount
 	//     the issuer should authorize against unless the issuer is paying the acquirer
@@ -1185,9 +1185,8 @@ type AuthRuleCondition struct {
 	//     the trailing hour up and until the authorization. Use an integer value.
 	//   - `CARD_DECLINE_COUNT_24H`: The number of declined transactions on the card in
 	//     the trailing 24 hours up and until the authorization. Use an integer value.
-	//   - `CARD_STATE`: The current state of the card associated with the transaction.
-	//     Valid values are `CLOSED`, `OPEN`, `PAUSED`, `PENDING_ACTIVATION`,
-	//     `PENDING_FULFILLMENT`.
+	//   - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
+	//     `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
 	//   - `PIN_ENTERED`: Indicates whether a PIN was entered during the transaction.
 	//     Valid values are `TRUE`, `FALSE`.
 	//   - `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`,
@@ -1208,25 +1207,18 @@ type AuthRuleCondition struct {
 	//     the service, e.g. "10001". When a service location is present in the network
 	//     data, the service location postal code is used. Otherwise, falls back to the
 	//     card acceptor postal code.
-	//   - `CARD_AGE`: The age of the card in seconds at the time of the authorization.
-	//     Use an integer value.
+	//   - `CARD_AGE`: The age of the card in seconds at the time of evaluation. Use an
+	//     integer value.
 	//   - `IS_DOMESTIC`: Whether the merchant's country matches the card program's
 	//     issuing country. Valid values are `TRUE`, `FALSE`. For programs with no
 	//     issuing country configured, the issuing country is treated as `USA`.
 	//   - `ACCOUNT_AGE`: The age of the account holder's account in seconds at the time
-	//     of the authorization. Use an integer value. For programs where Lithic does not
-	//     manage or retain account holder data, this attribute does not evaluate.
+	//     of evaluation. Use an integer value. For programs where Lithic does not manage
+	//     or retain account holder data, this attribute does not evaluate.
 	//   - `AMOUNT_Z_SCORE`: The z-score of the transaction amount relative to the
 	//     entity's transaction history. Null if fewer than 30 approved transactions in
 	//     the specified window. Requires `parameters.scope` and `parameters.interval`.
 	//     Use a decimal value.
-	//   - `AVG_TRANSACTION_AMOUNT`: The average approved transaction amount for the
-	//     entity over the specified window, in cents. Requires `parameters.scope` and
-	//     `parameters.interval`. Use a decimal value.
-	//   - `STDEV_TRANSACTION_AMOUNT`: The standard deviation of approved transaction
-	//     amounts for the entity over the specified window, in cents. Null if fewer than
-	//     30 approved transactions in the specified window. Requires `parameters.scope`
-	//     and `parameters.interval`. Use a decimal value.
 	//   - `IS_NEW_COUNTRY`: Whether the transaction's merchant country has not been seen
 	//     in the entity's transaction history. Valid values are `TRUE`, `FALSE`.
 	//     Requires `parameters.scope`.
@@ -1236,8 +1228,9 @@ type AuthRuleCondition struct {
 	//   - `IS_FIRST_TRANSACTION`: Whether this is the first transaction for the entity.
 	//     Valid values are `TRUE`, `FALSE`. Requires `parameters.scope`.
 	//   - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions for
-	//     the entity over the last 30 days (rolling). Requires `parameters.scope`. Not
-	//     supported for `BUSINESS_ACCOUNT` scope. Use an integer value.
+	//     the entity since its most recent approved transaction, or over the last 30
+	//     days if there is none. Requires `parameters.scope`. Not supported for
+	//     `BUSINESS_ACCOUNT` scope. Use an integer value.
 	//   - `TIME_SINCE_LAST_TRANSACTION`: The number of days since the last approved
 	//     transaction for the entity, rounded to the nearest whole day. Requires
 	//     `parameters.scope`. Use an integer value.
@@ -1268,11 +1261,11 @@ type AuthRuleCondition struct {
 	// A regex string, to be used with `MATCHES` or `DOES_NOT_MATCH`
 	Value ConditionalValueUnion `json:"value" api:"required"`
 	// Additional parameters for certain attributes. Required when `attribute` is one
-	// of `AMOUNT_Z_SCORE`, `AVG_TRANSACTION_AMOUNT`, `STDEV_TRANSACTION_AMOUNT`,
-	// `IS_NEW_COUNTRY`, `IS_NEW_MCC`, `IS_FIRST_TRANSACTION`, `CONSECUTIVE_DECLINES`,
-	// `TIME_SINCE_LAST_TRANSACTION`, or `DISTINCT_COUNTRY_COUNT` (require `scope`); or
-	// `TRAVEL_SPEED` or `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used
-	// for other attributes.
+	// of `AMOUNT_Z_SCORE`, `IS_NEW_COUNTRY`, `IS_NEW_MCC`, `IS_FIRST_TRANSACTION`,
+	// `CONSECUTIVE_DECLINES`, `TIME_SINCE_LAST_TRANSACTION`, or
+	// `DISTINCT_COUNTRY_COUNT` (require `scope`); or `TRAVEL_SPEED` or
+	// `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used for other
+	// attributes.
 	Parameters AuthRuleConditionParameters `json:"parameters"`
 	JSON       authRuleConditionJSON       `json:"-"`
 }
@@ -1297,15 +1290,14 @@ func (r authRuleConditionJSON) RawJSON() string {
 }
 
 // Additional parameters for certain attributes. Required when `attribute` is one
-// of `AMOUNT_Z_SCORE`, `AVG_TRANSACTION_AMOUNT`, `STDEV_TRANSACTION_AMOUNT`,
-// `IS_NEW_COUNTRY`, `IS_NEW_MCC`, `IS_FIRST_TRANSACTION`, `CONSECUTIVE_DECLINES`,
-// `TIME_SINCE_LAST_TRANSACTION`, or `DISTINCT_COUNTRY_COUNT` (require `scope`); or
-// `TRAVEL_SPEED` or `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used
-// for other attributes.
+// of `AMOUNT_Z_SCORE`, `IS_NEW_COUNTRY`, `IS_NEW_MCC`, `IS_FIRST_TRANSACTION`,
+// `CONSECUTIVE_DECLINES`, `TIME_SINCE_LAST_TRANSACTION`, or
+// `DISTINCT_COUNTRY_COUNT` (require `scope`); or `TRAVEL_SPEED` or
+// `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used for other
+// attributes.
 type AuthRuleConditionParameters struct {
-	// The time window for statistical attributes (`AMOUNT_Z_SCORE`,
-	// `AVG_TRANSACTION_AMOUNT`, `STDEV_TRANSACTION_AMOUNT`). Use `LIFETIME` for
-	// all-time history or a specific window (`7D`, `30D`, `90D`).
+	// The time window for `AMOUNT_Z_SCORE`. Use `LIFETIME` for all-time history or a
+	// specific window (`7D`, `30D`, `90D`).
 	Interval AuthRuleConditionParametersInterval `json:"interval"`
 	// The entity scope to evaluate the attribute against.
 	Scope AuthRuleConditionParametersScope `json:"scope"`
@@ -1337,9 +1329,8 @@ func (r authRuleConditionParametersJSON) RawJSON() string {
 	return r.raw
 }
 
-// The time window for statistical attributes (`AMOUNT_Z_SCORE`,
-// `AVG_TRANSACTION_AMOUNT`, `STDEV_TRANSACTION_AMOUNT`). Use `LIFETIME` for
-// all-time history or a specific window (`7D`, `30D`, `90D`).
+// The time window for `AMOUNT_Z_SCORE`. Use `LIFETIME` for all-time history or a
+// specific window (`7D`, `30D`, `90D`).
 type AuthRuleConditionParametersInterval string
 
 const (
@@ -1419,7 +1410,7 @@ type AuthRuleConditionParam struct {
 	//     (PAN) was entered. Valid values are `AUTO_ENTRY`, `BAR_CODE`, `CONTACTLESS`,
 	//     `ECOMMERCE`, `ERROR_KEYED`, `ERROR_MAGNETIC_STRIPE`, `ICC`, `KEY_ENTERED`,
 	//     `MAGNETIC_STRIPE`, `MANUAL`, `OCR`, `SECURE_CARDLESS`, `UNSPECIFIED`,
-	//     `UNKNOWN`, `CREDENTIAL_ON_FILE`, or `ECOMMERCE`.
+	//     `UNKNOWN`, or `CREDENTIAL_ON_FILE`.
 	//   - `TRANSACTION_AMOUNT`: The base transaction amount (in cents) plus the acquirer
 	//     fee field in the settlement/cardholder billing currency. This is the amount
 	//     the issuer should authorize against unless the issuer is paying the acquirer
@@ -1444,9 +1435,8 @@ type AuthRuleConditionParam struct {
 	//     the trailing hour up and until the authorization. Use an integer value.
 	//   - `CARD_DECLINE_COUNT_24H`: The number of declined transactions on the card in
 	//     the trailing 24 hours up and until the authorization. Use an integer value.
-	//   - `CARD_STATE`: The current state of the card associated with the transaction.
-	//     Valid values are `CLOSED`, `OPEN`, `PAUSED`, `PENDING_ACTIVATION`,
-	//     `PENDING_FULFILLMENT`.
+	//   - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
+	//     `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
 	//   - `PIN_ENTERED`: Indicates whether a PIN was entered during the transaction.
 	//     Valid values are `TRUE`, `FALSE`.
 	//   - `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`,
@@ -1467,25 +1457,18 @@ type AuthRuleConditionParam struct {
 	//     the service, e.g. "10001". When a service location is present in the network
 	//     data, the service location postal code is used. Otherwise, falls back to the
 	//     card acceptor postal code.
-	//   - `CARD_AGE`: The age of the card in seconds at the time of the authorization.
-	//     Use an integer value.
+	//   - `CARD_AGE`: The age of the card in seconds at the time of evaluation. Use an
+	//     integer value.
 	//   - `IS_DOMESTIC`: Whether the merchant's country matches the card program's
 	//     issuing country. Valid values are `TRUE`, `FALSE`. For programs with no
 	//     issuing country configured, the issuing country is treated as `USA`.
 	//   - `ACCOUNT_AGE`: The age of the account holder's account in seconds at the time
-	//     of the authorization. Use an integer value. For programs where Lithic does not
-	//     manage or retain account holder data, this attribute does not evaluate.
+	//     of evaluation. Use an integer value. For programs where Lithic does not manage
+	//     or retain account holder data, this attribute does not evaluate.
 	//   - `AMOUNT_Z_SCORE`: The z-score of the transaction amount relative to the
 	//     entity's transaction history. Null if fewer than 30 approved transactions in
 	//     the specified window. Requires `parameters.scope` and `parameters.interval`.
 	//     Use a decimal value.
-	//   - `AVG_TRANSACTION_AMOUNT`: The average approved transaction amount for the
-	//     entity over the specified window, in cents. Requires `parameters.scope` and
-	//     `parameters.interval`. Use a decimal value.
-	//   - `STDEV_TRANSACTION_AMOUNT`: The standard deviation of approved transaction
-	//     amounts for the entity over the specified window, in cents. Null if fewer than
-	//     30 approved transactions in the specified window. Requires `parameters.scope`
-	//     and `parameters.interval`. Use a decimal value.
 	//   - `IS_NEW_COUNTRY`: Whether the transaction's merchant country has not been seen
 	//     in the entity's transaction history. Valid values are `TRUE`, `FALSE`.
 	//     Requires `parameters.scope`.
@@ -1495,8 +1478,9 @@ type AuthRuleConditionParam struct {
 	//   - `IS_FIRST_TRANSACTION`: Whether this is the first transaction for the entity.
 	//     Valid values are `TRUE`, `FALSE`. Requires `parameters.scope`.
 	//   - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions for
-	//     the entity over the last 30 days (rolling). Requires `parameters.scope`. Not
-	//     supported for `BUSINESS_ACCOUNT` scope. Use an integer value.
+	//     the entity since its most recent approved transaction, or over the last 30
+	//     days if there is none. Requires `parameters.scope`. Not supported for
+	//     `BUSINESS_ACCOUNT` scope. Use an integer value.
 	//   - `TIME_SINCE_LAST_TRANSACTION`: The number of days since the last approved
 	//     transaction for the entity, rounded to the nearest whole day. Requires
 	//     `parameters.scope`. Use an integer value.
@@ -1527,11 +1511,11 @@ type AuthRuleConditionParam struct {
 	// A regex string, to be used with `MATCHES` or `DOES_NOT_MATCH`
 	Value param.Field[ConditionalValueUnionParam] `json:"value" api:"required"`
 	// Additional parameters for certain attributes. Required when `attribute` is one
-	// of `AMOUNT_Z_SCORE`, `AVG_TRANSACTION_AMOUNT`, `STDEV_TRANSACTION_AMOUNT`,
-	// `IS_NEW_COUNTRY`, `IS_NEW_MCC`, `IS_FIRST_TRANSACTION`, `CONSECUTIVE_DECLINES`,
-	// `TIME_SINCE_LAST_TRANSACTION`, or `DISTINCT_COUNTRY_COUNT` (require `scope`); or
-	// `TRAVEL_SPEED` or `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used
-	// for other attributes.
+	// of `AMOUNT_Z_SCORE`, `IS_NEW_COUNTRY`, `IS_NEW_MCC`, `IS_FIRST_TRANSACTION`,
+	// `CONSECUTIVE_DECLINES`, `TIME_SINCE_LAST_TRANSACTION`, or
+	// `DISTINCT_COUNTRY_COUNT` (require `scope`); or `TRAVEL_SPEED` or
+	// `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used for other
+	// attributes.
 	Parameters param.Field[AuthRuleConditionParametersParam] `json:"parameters"`
 }
 
@@ -1540,15 +1524,14 @@ func (r AuthRuleConditionParam) MarshalJSON() (data []byte, err error) {
 }
 
 // Additional parameters for certain attributes. Required when `attribute` is one
-// of `AMOUNT_Z_SCORE`, `AVG_TRANSACTION_AMOUNT`, `STDEV_TRANSACTION_AMOUNT`,
-// `IS_NEW_COUNTRY`, `IS_NEW_MCC`, `IS_FIRST_TRANSACTION`, `CONSECUTIVE_DECLINES`,
-// `TIME_SINCE_LAST_TRANSACTION`, or `DISTINCT_COUNTRY_COUNT` (require `scope`); or
-// `TRAVEL_SPEED` or `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used
-// for other attributes.
+// of `AMOUNT_Z_SCORE`, `IS_NEW_COUNTRY`, `IS_NEW_MCC`, `IS_FIRST_TRANSACTION`,
+// `CONSECUTIVE_DECLINES`, `TIME_SINCE_LAST_TRANSACTION`, or
+// `DISTINCT_COUNTRY_COUNT` (require `scope`); or `TRAVEL_SPEED` or
+// `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used for other
+// attributes.
 type AuthRuleConditionParametersParam struct {
-	// The time window for statistical attributes (`AMOUNT_Z_SCORE`,
-	// `AVG_TRANSACTION_AMOUNT`, `STDEV_TRANSACTION_AMOUNT`). Use `LIFETIME` for
-	// all-time history or a specific window (`7D`, `30D`, `90D`).
+	// The time window for `AMOUNT_Z_SCORE`. Use `LIFETIME` for all-time history or a
+	// specific window (`7D`, `30D`, `90D`).
 	Interval param.Field[AuthRuleConditionParametersInterval] `json:"interval"`
 	// The entity scope to evaluate the attribute against.
 	Scope param.Field[AuthRuleConditionParametersScope] `json:"scope"`
@@ -2734,17 +2717,16 @@ type Conditional3DsActionParametersCondition struct {
 	//   - `ADDRESS_MATCH`: Lithic's evaluation result comparing transaction's address
 	//     data with the cardholder KYC data if it exists. Valid values are `MATCH`,
 	//     `MATCH_ADDRESS_ONLY`, `MATCH_ZIP_ONLY`,`MISMATCH`,`NOT_PRESENT`.
-	//   - `CARD_STATE`: The current state of the card associated with the
-	//     authentication. Valid values are `CLOSED`, `OPEN`, `PAUSED`,
-	//     `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
+	//   - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
+	//     `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
 	//   - `CARD_TYPE`: The type of the card associated with the authentication. Valid
 	//     values are `MERCHANT_LOCKED`, `PHYSICAL`, `SINGLE_USE`, `VIRTUAL`.
 	//   - `CARD_PROGRAM_FAMILY`: The program family of the card associated with the
 	//     authentication. Valid values are `CONSUMER`, `COMMERCIAL`.
 	//   - `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`,
 	//     `OK`, `BLOCKED`.
-	//   - `CARD_AGE`: The age of the card in seconds at the time of the authentication.
-	//     Use an integer value.
+	//   - `CARD_AGE`: The age of the card in seconds at the time of evaluation. Use an
+	//     integer value.
 	Attribute Conditional3DSActionParametersConditionsAttribute `json:"attribute" api:"required"`
 	// The operation to apply to the attribute
 	Operation ConditionalOperation `json:"operation" api:"required"`
@@ -2796,17 +2778,16 @@ func (r conditional3DsActionParametersConditionJSON) RawJSON() string {
 //   - `ADDRESS_MATCH`: Lithic's evaluation result comparing transaction's address
 //     data with the cardholder KYC data if it exists. Valid values are `MATCH`,
 //     `MATCH_ADDRESS_ONLY`, `MATCH_ZIP_ONLY`,`MISMATCH`,`NOT_PRESENT`.
-//   - `CARD_STATE`: The current state of the card associated with the
-//     authentication. Valid values are `CLOSED`, `OPEN`, `PAUSED`,
-//     `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
+//   - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
+//     `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
 //   - `CARD_TYPE`: The type of the card associated with the authentication. Valid
 //     values are `MERCHANT_LOCKED`, `PHYSICAL`, `SINGLE_USE`, `VIRTUAL`.
 //   - `CARD_PROGRAM_FAMILY`: The program family of the card associated with the
 //     authentication. Valid values are `CONSUMER`, `COMMERCIAL`.
 //   - `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`,
 //     `OK`, `BLOCKED`.
-//   - `CARD_AGE`: The age of the card in seconds at the time of the authentication.
-//     Use an integer value.
+//   - `CARD_AGE`: The age of the card in seconds at the time of evaluation. Use an
+//     integer value.
 type Conditional3DSActionParametersConditionsAttribute string
 
 const (
@@ -3212,7 +3193,7 @@ type ConditionalACHActionParametersCondition struct {
 	//   - `COMPANY_NAME`: The name of the company initiating the ACH transaction.
 	//   - `COMPANY_ID`: The company ID (also known as Standard Entry Class (SEC) Company
 	//     ID) of the entity initiating the ACH transaction.
-	//   - `TIMESTAMP`: The timestamp of the ACH transaction in ISO 8601 format.
+	//   - `TIMESTAMP`: The timestamp of the event in ISO 8601 format.
 	//   - `TRANSACTION_AMOUNT`: The amount of the ACH transaction in minor units
 	//     (cents). Use an integer value.
 	//   - `SEC_CODE`: Standard Entry Class code indicating the type of ACH transaction.
@@ -3254,7 +3235,7 @@ func (r conditionalACHActionParametersConditionJSON) RawJSON() string {
 //   - `COMPANY_NAME`: The name of the company initiating the ACH transaction.
 //   - `COMPANY_ID`: The company ID (also known as Standard Entry Class (SEC) Company
 //     ID) of the entity initiating the ACH transaction.
-//   - `TIMESTAMP`: The timestamp of the ACH transaction in ISO 8601 format.
+//   - `TIMESTAMP`: The timestamp of the event in ISO 8601 format.
 //   - `TRANSACTION_AMOUNT`: The amount of the ACH transaction in minor units
 //     (cents). Use an integer value.
 //   - `SEC_CODE`: Standard Entry Class code indicating the type of ACH transaction.
@@ -3327,11 +3308,11 @@ type ConditionalACHPaymentUpdateActionParametersCondition struct {
 	//     (Telephone-Initiated Entry), and others.
 	//   - `RETURN_REASON_CODE`: NACHA return reason code associated with the payment
 	//     (for example, `R01`).
-	//   - `ACCOUNT_AGE`: The age of the account in seconds at the time of the payment.
-	//     Use an integer value. For programs where Lithic does not manage or retain
-	//     account holder data, this attribute does not evaluate.
+	//   - `ACCOUNT_AGE`: The age of the account holder's account in seconds at the time
+	//     of evaluation. Use an integer value. For programs where Lithic does not manage
+	//     or retain account holder data, this attribute does not evaluate.
 	//   - `EXTERNAL_BANK_ACCOUNT_AGE`: The age of the external bank account in seconds
-	//     at the time of the payment. Use an integer value.
+	//     at the time of evaluation. Use an integer value.
 	//   - `EXTERNAL_BANK_ACCOUNT_VERIFICATION_METHOD`: The method used to verify the
 	//     external bank account. Valid values are `MANUAL`, `MICRO_DEPOSIT`, `PRENOTE`,
 	//     `EXTERNALLY_VERIFIED`, or `UNVERIFIED`.
@@ -3386,11 +3367,11 @@ func (r conditionalACHPaymentUpdateActionParametersConditionJSON) RawJSON() stri
 //     (Telephone-Initiated Entry), and others.
 //   - `RETURN_REASON_CODE`: NACHA return reason code associated with the payment
 //     (for example, `R01`).
-//   - `ACCOUNT_AGE`: The age of the account in seconds at the time of the payment.
-//     Use an integer value. For programs where Lithic does not manage or retain
-//     account holder data, this attribute does not evaluate.
+//   - `ACCOUNT_AGE`: The age of the account holder's account in seconds at the time
+//     of evaluation. Use an integer value. For programs where Lithic does not manage
+//     or retain account holder data, this attribute does not evaluate.
 //   - `EXTERNAL_BANK_ACCOUNT_AGE`: The age of the external bank account in seconds
-//     at the time of the payment. Use an integer value.
+//     at the time of evaluation. Use an integer value.
 //   - `EXTERNAL_BANK_ACCOUNT_VERIFICATION_METHOD`: The method used to verify the
 //     external bank account. Valid values are `MANUAL`, `MICRO_DEPOSIT`, `PRENOTE`,
 //     `EXTERNALLY_VERIFIED`, or `UNVERIFIED`.
@@ -3449,7 +3430,7 @@ func (r ConditionalACHPaymentUpdateActionParametersConditionsAttribute) IsKnown(
 //     (PAN) was entered. Valid values are `AUTO_ENTRY`, `BAR_CODE`, `CONTACTLESS`,
 //     `ECOMMERCE`, `ERROR_KEYED`, `ERROR_MAGNETIC_STRIPE`, `ICC`, `KEY_ENTERED`,
 //     `MAGNETIC_STRIPE`, `MANUAL`, `OCR`, `SECURE_CARDLESS`, `UNSPECIFIED`,
-//     `UNKNOWN`, `CREDENTIAL_ON_FILE`, or `ECOMMERCE`.
+//     `UNKNOWN`, or `CREDENTIAL_ON_FILE`.
 //   - `TRANSACTION_AMOUNT`: The base transaction amount (in cents) plus the acquirer
 //     fee field in the settlement/cardholder billing currency. This is the amount
 //     the issuer should authorize against unless the issuer is paying the acquirer
@@ -3474,9 +3455,8 @@ func (r ConditionalACHPaymentUpdateActionParametersConditionsAttribute) IsKnown(
 //     the trailing hour up and until the authorization. Use an integer value.
 //   - `CARD_DECLINE_COUNT_24H`: The number of declined transactions on the card in
 //     the trailing 24 hours up and until the authorization. Use an integer value.
-//   - `CARD_STATE`: The current state of the card associated with the transaction.
-//     Valid values are `CLOSED`, `OPEN`, `PAUSED`, `PENDING_ACTIVATION`,
-//     `PENDING_FULFILLMENT`.
+//   - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
+//     `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
 //   - `PIN_ENTERED`: Indicates whether a PIN was entered during the transaction.
 //     Valid values are `TRUE`, `FALSE`.
 //   - `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`,
@@ -3497,25 +3477,18 @@ func (r ConditionalACHPaymentUpdateActionParametersConditionsAttribute) IsKnown(
 //     the service, e.g. "10001". When a service location is present in the network
 //     data, the service location postal code is used. Otherwise, falls back to the
 //     card acceptor postal code.
-//   - `CARD_AGE`: The age of the card in seconds at the time of the authorization.
-//     Use an integer value.
+//   - `CARD_AGE`: The age of the card in seconds at the time of evaluation. Use an
+//     integer value.
 //   - `IS_DOMESTIC`: Whether the merchant's country matches the card program's
 //     issuing country. Valid values are `TRUE`, `FALSE`. For programs with no
 //     issuing country configured, the issuing country is treated as `USA`.
 //   - `ACCOUNT_AGE`: The age of the account holder's account in seconds at the time
-//     of the authorization. Use an integer value. For programs where Lithic does not
-//     manage or retain account holder data, this attribute does not evaluate.
+//     of evaluation. Use an integer value. For programs where Lithic does not manage
+//     or retain account holder data, this attribute does not evaluate.
 //   - `AMOUNT_Z_SCORE`: The z-score of the transaction amount relative to the
 //     entity's transaction history. Null if fewer than 30 approved transactions in
 //     the specified window. Requires `parameters.scope` and `parameters.interval`.
 //     Use a decimal value.
-//   - `AVG_TRANSACTION_AMOUNT`: The average approved transaction amount for the
-//     entity over the specified window, in cents. Requires `parameters.scope` and
-//     `parameters.interval`. Use a decimal value.
-//   - `STDEV_TRANSACTION_AMOUNT`: The standard deviation of approved transaction
-//     amounts for the entity over the specified window, in cents. Null if fewer than
-//     30 approved transactions in the specified window. Requires `parameters.scope`
-//     and `parameters.interval`. Use a decimal value.
 //   - `IS_NEW_COUNTRY`: Whether the transaction's merchant country has not been seen
 //     in the entity's transaction history. Valid values are `TRUE`, `FALSE`.
 //     Requires `parameters.scope`.
@@ -3525,8 +3498,9 @@ func (r ConditionalACHPaymentUpdateActionParametersConditionsAttribute) IsKnown(
 //   - `IS_FIRST_TRANSACTION`: Whether this is the first transaction for the entity.
 //     Valid values are `TRUE`, `FALSE`. Requires `parameters.scope`.
 //   - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions for
-//     the entity over the last 30 days (rolling). Requires `parameters.scope`. Not
-//     supported for `BUSINESS_ACCOUNT` scope. Use an integer value.
+//     the entity since its most recent approved transaction, or over the last 30
+//     days if there is none. Requires `parameters.scope`. Not supported for
+//     `BUSINESS_ACCOUNT` scope. Use an integer value.
 //   - `TIME_SINCE_LAST_TRANSACTION`: The number of days since the last approved
 //     transaction for the entity, rounded to the nearest whole day. Requires
 //     `parameters.scope`. Use an integer value.
@@ -3582,8 +3556,6 @@ const (
 	ConditionalAttributeIsDomestic                  ConditionalAttribute = "IS_DOMESTIC"
 	ConditionalAttributeAccountAge                  ConditionalAttribute = "ACCOUNT_AGE"
 	ConditionalAttributeAmountZScore                ConditionalAttribute = "AMOUNT_Z_SCORE"
-	ConditionalAttributeAvgTransactionAmount        ConditionalAttribute = "AVG_TRANSACTION_AMOUNT"
-	ConditionalAttributeStdevTransactionAmount      ConditionalAttribute = "STDEV_TRANSACTION_AMOUNT"
 	ConditionalAttributeIsNewCountry                ConditionalAttribute = "IS_NEW_COUNTRY"
 	ConditionalAttributeIsNewMcc                    ConditionalAttribute = "IS_NEW_MCC"
 	ConditionalAttributeIsFirstTransaction          ConditionalAttribute = "IS_FIRST_TRANSACTION"
@@ -3598,7 +3570,7 @@ const (
 
 func (r ConditionalAttribute) IsKnown() bool {
 	switch r {
-	case ConditionalAttributeMcc, ConditionalAttributeCountry, ConditionalAttributeCurrency, ConditionalAttributeMerchantID, ConditionalAttributeDescriptor, ConditionalAttributeLiabilityShift, ConditionalAttributePanEntryMode, ConditionalAttributeTransactionAmount, ConditionalAttributeCashAmount, ConditionalAttributeRiskScore, ConditionalAttributeCardTransactionCount15M, ConditionalAttributeCardTransactionCount1H, ConditionalAttributeCardTransactionCount24H, ConditionalAttributeCardDeclineCount15M, ConditionalAttributeCardDeclineCount1H, ConditionalAttributeCardDeclineCount24H, ConditionalAttributeCardState, ConditionalAttributePinEntered, ConditionalAttributePinStatus, ConditionalAttributeWalletType, ConditionalAttributeTransactionInitiator, ConditionalAttributeAddressMatch, ConditionalAttributeServiceLocationState, ConditionalAttributeServiceLocationPostalCode, ConditionalAttributeCardAge, ConditionalAttributeIsDomestic, ConditionalAttributeAccountAge, ConditionalAttributeAmountZScore, ConditionalAttributeAvgTransactionAmount, ConditionalAttributeStdevTransactionAmount, ConditionalAttributeIsNewCountry, ConditionalAttributeIsNewMcc, ConditionalAttributeIsFirstTransaction, ConditionalAttributeConsecutiveDeclines, ConditionalAttributeTimeSinceLastTransaction, ConditionalAttributeDistinctCountryCount, ConditionalAttributeIsNewMerchant, ConditionalAttributeThreeDSSuccessRate, ConditionalAttributeTravelSpeed, ConditionalAttributeDistanceFromLastTransaction:
+	case ConditionalAttributeMcc, ConditionalAttributeCountry, ConditionalAttributeCurrency, ConditionalAttributeMerchantID, ConditionalAttributeDescriptor, ConditionalAttributeLiabilityShift, ConditionalAttributePanEntryMode, ConditionalAttributeTransactionAmount, ConditionalAttributeCashAmount, ConditionalAttributeRiskScore, ConditionalAttributeCardTransactionCount15M, ConditionalAttributeCardTransactionCount1H, ConditionalAttributeCardTransactionCount24H, ConditionalAttributeCardDeclineCount15M, ConditionalAttributeCardDeclineCount1H, ConditionalAttributeCardDeclineCount24H, ConditionalAttributeCardState, ConditionalAttributePinEntered, ConditionalAttributePinStatus, ConditionalAttributeWalletType, ConditionalAttributeTransactionInitiator, ConditionalAttributeAddressMatch, ConditionalAttributeServiceLocationState, ConditionalAttributeServiceLocationPostalCode, ConditionalAttributeCardAge, ConditionalAttributeIsDomestic, ConditionalAttributeAccountAge, ConditionalAttributeAmountZScore, ConditionalAttributeIsNewCountry, ConditionalAttributeIsNewMcc, ConditionalAttributeIsFirstTransaction, ConditionalAttributeConsecutiveDeclines, ConditionalAttributeTimeSinceLastTransaction, ConditionalAttributeDistinctCountryCount, ConditionalAttributeIsNewMerchant, ConditionalAttributeThreeDSSuccessRate, ConditionalAttributeTravelSpeed, ConditionalAttributeDistanceFromLastTransaction:
 		return true
 	}
 	return false
@@ -3827,10 +3799,10 @@ type ConditionalCardTransactionUpdateActionParametersCondition struct {
 	//   - `WALLET_TYPE`: For transactions using a digital wallet token, indicates the
 	//     source of the token. Valid values are `APPLE_PAY`, `GOOGLE_PAY`,
 	//     `SAMSUNG_PAY`, `MASTERPASS`, `MERCHANT`, `OTHER`, `NONE`.
-	//   - `CARD_AGE`: The age of the card in seconds at the time of the transaction. Use
-	//     an integer value.
-	//   - `ACCOUNT_AGE`: The age of the account in seconds at the time of the
-	//     transaction. Use an integer value. For programs where Lithic does not manage
+	//   - `CARD_AGE`: The age of the card in seconds at the time of evaluation. Use an
+	//     integer value.
+	//   - `ACCOUNT_AGE`: The age of the account holder's account in seconds at the time
+	//     of evaluation. Use an integer value. For programs where Lithic does not manage
 	//     or retain account holder data, this attribute does not evaluate.
 	//   - `SPEND_VELOCITY_COUNT`: The number of transactions matching the specified
 	//     filters within the given period. Requires `parameters` with `scope`, `period`,
@@ -3842,13 +3814,6 @@ type ConditionalCardTransactionUpdateActionParametersCondition struct {
 	//     entity's transaction history. Null if fewer than 30 approved transactions in
 	//     the specified window. Requires `parameters.scope` and `parameters.interval`.
 	//     Use a decimal value.
-	//   - `AVG_TRANSACTION_AMOUNT`: The average approved transaction amount for the
-	//     entity over the specified window, in cents. Requires `parameters.scope` and
-	//     `parameters.interval`. Use a decimal value.
-	//   - `STDEV_TRANSACTION_AMOUNT`: The standard deviation of approved transaction
-	//     amounts for the entity over the specified window, in cents. Null if fewer than
-	//     30 approved transactions in the specified window. Requires `parameters.scope`
-	//     and `parameters.interval`. Use a decimal value.
 	//   - `IS_NEW_COUNTRY`: Whether the transaction's merchant country has not been seen
 	//     in the entity's transaction history. Valid values are `TRUE`, `FALSE`.
 	//     Requires `parameters.scope`.
@@ -3858,8 +3823,9 @@ type ConditionalCardTransactionUpdateActionParametersCondition struct {
 	//   - `IS_FIRST_TRANSACTION`: Whether this is the first transaction for the entity.
 	//     Valid values are `TRUE`, `FALSE`. Requires `parameters.scope`.
 	//   - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions for
-	//     the entity over the last 30 days (rolling). Requires `parameters.scope`. Use
-	//     an integer value.
+	//     the entity since its most recent approved transaction, or over the last 30
+	//     days if there is none. Requires `parameters.scope`. Not supported for
+	//     `BUSINESS_ACCOUNT` scope. Use an integer value.
 	//   - `TIME_SINCE_LAST_TRANSACTION`: The number of days since the last approved
 	//     transaction for the entity, rounded to the nearest whole day. Requires
 	//     `parameters.scope`. Use an integer value.
@@ -3891,13 +3857,11 @@ type ConditionalCardTransactionUpdateActionParametersCondition struct {
 	Value ConditionalValueUnion `json:"value" api:"required"`
 	// Additional parameters for certain attributes. Required when `attribute` is
 	// `SPEND_VELOCITY_COUNT` or `SPEND_VELOCITY_AMOUNT` (require `scope`, `period`,
-	// and optional `filters`); `AMOUNT_Z_SCORE`, `AVG_TRANSACTION_AMOUNT`,
-	// `STDEV_TRANSACTION_AMOUNT`, `IS_NEW_COUNTRY`, `IS_NEW_MCC`,
+	// and optional `filters`); `AMOUNT_Z_SCORE`, `IS_NEW_COUNTRY`, `IS_NEW_MCC`,
 	// `IS_FIRST_TRANSACTION`, `CONSECUTIVE_DECLINES`, `TIME_SINCE_LAST_TRANSACTION`,
 	// or `DISTINCT_COUNTRY_COUNT` (require `scope`, and additionally `interval` for
-	// the statistical attributes); or `TRAVEL_SPEED` or
-	// `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used for other
-	// attributes.
+	// `AMOUNT_Z_SCORE`); or `TRAVEL_SPEED` or `DISTANCE_FROM_LAST_TRANSACTION`
+	// (require `unit`). Not used for other attributes.
 	Parameters ConditionalCardTransactionUpdateActionParametersConditionsParameters `json:"parameters"`
 	JSON       conditionalCardTransactionUpdateActionParametersConditionJSON        `json:"-"`
 }
@@ -3965,10 +3929,10 @@ func (r conditionalCardTransactionUpdateActionParametersConditionJSON) RawJSON()
 //   - `WALLET_TYPE`: For transactions using a digital wallet token, indicates the
 //     source of the token. Valid values are `APPLE_PAY`, `GOOGLE_PAY`,
 //     `SAMSUNG_PAY`, `MASTERPASS`, `MERCHANT`, `OTHER`, `NONE`.
-//   - `CARD_AGE`: The age of the card in seconds at the time of the transaction. Use
-//     an integer value.
-//   - `ACCOUNT_AGE`: The age of the account in seconds at the time of the
-//     transaction. Use an integer value. For programs where Lithic does not manage
+//   - `CARD_AGE`: The age of the card in seconds at the time of evaluation. Use an
+//     integer value.
+//   - `ACCOUNT_AGE`: The age of the account holder's account in seconds at the time
+//     of evaluation. Use an integer value. For programs where Lithic does not manage
 //     or retain account holder data, this attribute does not evaluate.
 //   - `SPEND_VELOCITY_COUNT`: The number of transactions matching the specified
 //     filters within the given period. Requires `parameters` with `scope`, `period`,
@@ -3980,13 +3944,6 @@ func (r conditionalCardTransactionUpdateActionParametersConditionJSON) RawJSON()
 //     entity's transaction history. Null if fewer than 30 approved transactions in
 //     the specified window. Requires `parameters.scope` and `parameters.interval`.
 //     Use a decimal value.
-//   - `AVG_TRANSACTION_AMOUNT`: The average approved transaction amount for the
-//     entity over the specified window, in cents. Requires `parameters.scope` and
-//     `parameters.interval`. Use a decimal value.
-//   - `STDEV_TRANSACTION_AMOUNT`: The standard deviation of approved transaction
-//     amounts for the entity over the specified window, in cents. Null if fewer than
-//     30 approved transactions in the specified window. Requires `parameters.scope`
-//     and `parameters.interval`. Use a decimal value.
 //   - `IS_NEW_COUNTRY`: Whether the transaction's merchant country has not been seen
 //     in the entity's transaction history. Valid values are `TRUE`, `FALSE`.
 //     Requires `parameters.scope`.
@@ -3996,8 +3953,9 @@ func (r conditionalCardTransactionUpdateActionParametersConditionJSON) RawJSON()
 //   - `IS_FIRST_TRANSACTION`: Whether this is the first transaction for the entity.
 //     Valid values are `TRUE`, `FALSE`. Requires `parameters.scope`.
 //   - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions for
-//     the entity over the last 30 days (rolling). Requires `parameters.scope`. Use
-//     an integer value.
+//     the entity since its most recent approved transaction, or over the last 30
+//     days if there is none. Requires `parameters.scope`. Not supported for
+//     `BUSINESS_ACCOUNT` scope. Use an integer value.
 //   - `TIME_SINCE_LAST_TRANSACTION`: The number of days since the last approved
 //     transaction for the entity, rounded to the nearest whole day. Requires
 //     `parameters.scope`. Use an integer value.
@@ -4042,8 +4000,6 @@ const (
 	ConditionalCardTransactionUpdateActionParametersConditionsAttributeSpendVelocityCount          ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "SPEND_VELOCITY_COUNT"
 	ConditionalCardTransactionUpdateActionParametersConditionsAttributeSpendVelocityAmount         ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "SPEND_VELOCITY_AMOUNT"
 	ConditionalCardTransactionUpdateActionParametersConditionsAttributeAmountZScore                ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "AMOUNT_Z_SCORE"
-	ConditionalCardTransactionUpdateActionParametersConditionsAttributeAvgTransactionAmount        ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "AVG_TRANSACTION_AMOUNT"
-	ConditionalCardTransactionUpdateActionParametersConditionsAttributeStdevTransactionAmount      ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "STDEV_TRANSACTION_AMOUNT"
 	ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsNewCountry                ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "IS_NEW_COUNTRY"
 	ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsNewMcc                    ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "IS_NEW_MCC"
 	ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsFirstTransaction          ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "IS_FIRST_TRANSACTION"
@@ -4058,7 +4014,7 @@ const (
 
 func (r ConditionalCardTransactionUpdateActionParametersConditionsAttribute) IsKnown() bool {
 	switch r {
-	case ConditionalCardTransactionUpdateActionParametersConditionsAttributeMcc, ConditionalCardTransactionUpdateActionParametersConditionsAttributeCountry, ConditionalCardTransactionUpdateActionParametersConditionsAttributeCurrency, ConditionalCardTransactionUpdateActionParametersConditionsAttributeMerchantID, ConditionalCardTransactionUpdateActionParametersConditionsAttributeDescriptor, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTransactionAmount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeRiskScore, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTransactionStatus, ConditionalCardTransactionUpdateActionParametersConditionsAttributeLastEventType, ConditionalCardTransactionUpdateActionParametersConditionsAttributeLiabilityShift, ConditionalCardTransactionUpdateActionParametersConditionsAttributePanEntryMode, ConditionalCardTransactionUpdateActionParametersConditionsAttributeWalletType, ConditionalCardTransactionUpdateActionParametersConditionsAttributeCardAge, ConditionalCardTransactionUpdateActionParametersConditionsAttributeAccountAge, ConditionalCardTransactionUpdateActionParametersConditionsAttributeSpendVelocityCount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeSpendVelocityAmount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeAmountZScore, ConditionalCardTransactionUpdateActionParametersConditionsAttributeAvgTransactionAmount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeStdevTransactionAmount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsNewCountry, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsNewMcc, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsFirstTransaction, ConditionalCardTransactionUpdateActionParametersConditionsAttributeConsecutiveDeclines, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTimeSinceLastTransaction, ConditionalCardTransactionUpdateActionParametersConditionsAttributeDistinctCountryCount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsNewMerchant, ConditionalCardTransactionUpdateActionParametersConditionsAttributeThreeDSSuccessRate, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTravelSpeed, ConditionalCardTransactionUpdateActionParametersConditionsAttributeDistanceFromLastTransaction:
+	case ConditionalCardTransactionUpdateActionParametersConditionsAttributeMcc, ConditionalCardTransactionUpdateActionParametersConditionsAttributeCountry, ConditionalCardTransactionUpdateActionParametersConditionsAttributeCurrency, ConditionalCardTransactionUpdateActionParametersConditionsAttributeMerchantID, ConditionalCardTransactionUpdateActionParametersConditionsAttributeDescriptor, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTransactionAmount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeRiskScore, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTransactionStatus, ConditionalCardTransactionUpdateActionParametersConditionsAttributeLastEventType, ConditionalCardTransactionUpdateActionParametersConditionsAttributeLiabilityShift, ConditionalCardTransactionUpdateActionParametersConditionsAttributePanEntryMode, ConditionalCardTransactionUpdateActionParametersConditionsAttributeWalletType, ConditionalCardTransactionUpdateActionParametersConditionsAttributeCardAge, ConditionalCardTransactionUpdateActionParametersConditionsAttributeAccountAge, ConditionalCardTransactionUpdateActionParametersConditionsAttributeSpendVelocityCount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeSpendVelocityAmount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeAmountZScore, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsNewCountry, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsNewMcc, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsFirstTransaction, ConditionalCardTransactionUpdateActionParametersConditionsAttributeConsecutiveDeclines, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTimeSinceLastTransaction, ConditionalCardTransactionUpdateActionParametersConditionsAttributeDistinctCountryCount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsNewMerchant, ConditionalCardTransactionUpdateActionParametersConditionsAttributeThreeDSSuccessRate, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTravelSpeed, ConditionalCardTransactionUpdateActionParametersConditionsAttributeDistanceFromLastTransaction:
 		return true
 	}
 	return false
@@ -4066,18 +4022,15 @@ func (r ConditionalCardTransactionUpdateActionParametersConditionsAttribute) IsK
 
 // Additional parameters for certain attributes. Required when `attribute` is
 // `SPEND_VELOCITY_COUNT` or `SPEND_VELOCITY_AMOUNT` (require `scope`, `period`,
-// and optional `filters`); `AMOUNT_Z_SCORE`, `AVG_TRANSACTION_AMOUNT`,
-// `STDEV_TRANSACTION_AMOUNT`, `IS_NEW_COUNTRY`, `IS_NEW_MCC`,
+// and optional `filters`); `AMOUNT_Z_SCORE`, `IS_NEW_COUNTRY`, `IS_NEW_MCC`,
 // `IS_FIRST_TRANSACTION`, `CONSECUTIVE_DECLINES`, `TIME_SINCE_LAST_TRANSACTION`,
 // or `DISTINCT_COUNTRY_COUNT` (require `scope`, and additionally `interval` for
-// the statistical attributes); or `TRAVEL_SPEED` or
-// `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used for other
-// attributes.
+// `AMOUNT_Z_SCORE`); or `TRAVEL_SPEED` or `DISTANCE_FROM_LAST_TRANSACTION`
+// (require `unit`). Not used for other attributes.
 type ConditionalCardTransactionUpdateActionParametersConditionsParameters struct {
 	Filters SpendVelocityFilters `json:"filters"`
-	// The time window for statistical attributes (`AMOUNT_Z_SCORE`,
-	// `AVG_TRANSACTION_AMOUNT`, `STDEV_TRANSACTION_AMOUNT`). Use `LIFETIME` for
-	// all-time history or a specific window (`7D`, `30D`, `90D`).
+	// The time window for `AMOUNT_Z_SCORE`. Use `LIFETIME` for all-time history or a
+	// specific window (`7D`, `30D`, `90D`).
 	Interval ConditionalCardTransactionUpdateActionParametersConditionsParametersInterval `json:"interval"`
 	// The time period over which to calculate the spend velocity.
 	Period VelocityLimitPeriod `json:"period"`
@@ -4115,9 +4068,8 @@ func (r conditionalCardTransactionUpdateActionParametersConditionsParametersJSON
 	return r.raw
 }
 
-// The time window for statistical attributes (`AMOUNT_Z_SCORE`,
-// `AVG_TRANSACTION_AMOUNT`, `STDEV_TRANSACTION_AMOUNT`). Use `LIFETIME` for
-// all-time history or a specific window (`7D`, `30D`, `90D`).
+// The time window for `AMOUNT_Z_SCORE`. Use `LIFETIME` for all-time history or a
+// specific window (`7D`, `30D`, `90D`).
 type ConditionalCardTransactionUpdateActionParametersConditionsParametersInterval string
 
 const (
@@ -4508,7 +4460,7 @@ type ConditionalTokenizationActionParametersCondition struct {
 	//
 	// The following attributes may be targeted:
 	//
-	//   - `TIMESTAMP`: The timestamp of the tokenization request in ISO 8601 format.
+	//   - `TIMESTAMP`: The timestamp of the event in ISO 8601 format.
 	//   - `TOKENIZATION_CHANNEL`: The channel through which the tokenization request was
 	//     initiated. Valid values are `DIGITAL_WALLET`, `MERCHANT`.
 	//   - `TOKENIZATION_SOURCE`: The source of the tokenization request. Valid values
@@ -4549,8 +4501,8 @@ type ConditionalTokenizationActionParametersCondition struct {
 	//     `USER_ID_OS_ID_PAIRING_TOO_NEW`, `USER_ID_TOO_NEW`
 	//   - `TOKEN_REQUESTOR_ID`: Unique identifier for the entity requesting the token.
 	//   - `WALLET_TOKEN_STATUS`: The current status of the wallet token.
-	//   - `CARD_STATE`: The state of the card being tokenized. Valid values are
-	//     `CLOSED`, `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
+	//   - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
+	//     `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
 	Attribute ConditionalTokenizationActionParametersConditionsAttribute `json:"attribute" api:"required"`
 	// The operation to apply to the attribute
 	Operation ConditionalOperation `json:"operation" api:"required"`
@@ -4581,7 +4533,7 @@ func (r conditionalTokenizationActionParametersConditionJSON) RawJSON() string {
 //
 // The following attributes may be targeted:
 //
-//   - `TIMESTAMP`: The timestamp of the tokenization request in ISO 8601 format.
+//   - `TIMESTAMP`: The timestamp of the event in ISO 8601 format.
 //   - `TOKENIZATION_CHANNEL`: The channel through which the tokenization request was
 //     initiated. Valid values are `DIGITAL_WALLET`, `MERCHANT`.
 //   - `TOKENIZATION_SOURCE`: The source of the tokenization request. Valid values
@@ -4622,8 +4574,8 @@ func (r conditionalTokenizationActionParametersConditionJSON) RawJSON() string {
 //     `USER_ID_OS_ID_PAIRING_TOO_NEW`, `USER_ID_TOO_NEW`
 //   - `TOKEN_REQUESTOR_ID`: Unique identifier for the entity requesting the token.
 //   - `WALLET_TOKEN_STATUS`: The current status of the wallet token.
-//   - `CARD_STATE`: The state of the card being tokenized. Valid values are
-//     `CLOSED`, `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
+//   - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
+//     `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
 type ConditionalTokenizationActionParametersConditionsAttribute string
 
 const (
