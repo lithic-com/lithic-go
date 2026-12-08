@@ -324,40 +324,42 @@ func (r ManagementOperationTransactionEventsResult) IsKnown() bool {
 type ManagementOperationTransactionEventsType string
 
 const (
-	ManagementOperationTransactionEventsTypeLossWriteOff               ManagementOperationTransactionEventsType = "LOSS_WRITE_OFF"
-	ManagementOperationTransactionEventsTypeCashBack                   ManagementOperationTransactionEventsType = "CASH_BACK"
-	ManagementOperationTransactionEventsTypeCashBackReversal           ManagementOperationTransactionEventsType = "CASH_BACK_REVERSAL"
-	ManagementOperationTransactionEventsTypeCurrencyConversion         ManagementOperationTransactionEventsType = "CURRENCY_CONVERSION"
-	ManagementOperationTransactionEventsTypeCurrencyConversionReversal ManagementOperationTransactionEventsType = "CURRENCY_CONVERSION_REVERSAL"
-	ManagementOperationTransactionEventsTypeInterest                   ManagementOperationTransactionEventsType = "INTEREST"
-	ManagementOperationTransactionEventsTypeInterestReversal           ManagementOperationTransactionEventsType = "INTEREST_REVERSAL"
-	ManagementOperationTransactionEventsTypeInstallmentFee             ManagementOperationTransactionEventsType = "INSTALLMENT_FEE"
-	ManagementOperationTransactionEventsTypeInstallmentFeeReversal     ManagementOperationTransactionEventsType = "INSTALLMENT_FEE_REVERSAL"
-	ManagementOperationTransactionEventsTypeLatePayment                ManagementOperationTransactionEventsType = "LATE_PAYMENT"
-	ManagementOperationTransactionEventsTypeLatePaymentReversal        ManagementOperationTransactionEventsType = "LATE_PAYMENT_REVERSAL"
-	ManagementOperationTransactionEventsTypeBillingError               ManagementOperationTransactionEventsType = "BILLING_ERROR"
-	ManagementOperationTransactionEventsTypeBillingErrorReversal       ManagementOperationTransactionEventsType = "BILLING_ERROR_REVERSAL"
-	ManagementOperationTransactionEventsTypeProvisionalCredit          ManagementOperationTransactionEventsType = "PROVISIONAL_CREDIT"
-	ManagementOperationTransactionEventsTypeProvisionalCreditReversal  ManagementOperationTransactionEventsType = "PROVISIONAL_CREDIT_REVERSAL"
-	ManagementOperationTransactionEventsTypeReturnedPayment            ManagementOperationTransactionEventsType = "RETURNED_PAYMENT"
-	ManagementOperationTransactionEventsTypeReturnedPaymentReversal    ManagementOperationTransactionEventsType = "RETURNED_PAYMENT_REVERSAL"
-	ManagementOperationTransactionEventsTypeDisputeWon                 ManagementOperationTransactionEventsType = "DISPUTE_WON"
-	ManagementOperationTransactionEventsTypeDisputeWonReversal         ManagementOperationTransactionEventsType = "DISPUTE_WON_REVERSAL"
-	ManagementOperationTransactionEventsTypeDisburse                   ManagementOperationTransactionEventsType = "DISBURSE"
-	ManagementOperationTransactionEventsTypeDisburseReversal           ManagementOperationTransactionEventsType = "DISBURSE_REVERSAL"
-	ManagementOperationTransactionEventsTypeAnnual                     ManagementOperationTransactionEventsType = "ANNUAL"
-	ManagementOperationTransactionEventsTypeAnnualReversal             ManagementOperationTransactionEventsType = "ANNUAL_REVERSAL"
-	ManagementOperationTransactionEventsTypeQuarterly                  ManagementOperationTransactionEventsType = "QUARTERLY"
-	ManagementOperationTransactionEventsTypeQuarterlyReversal          ManagementOperationTransactionEventsType = "QUARTERLY_REVERSAL"
-	ManagementOperationTransactionEventsTypeMonthly                    ManagementOperationTransactionEventsType = "MONTHLY"
-	ManagementOperationTransactionEventsTypeMonthlyReversal            ManagementOperationTransactionEventsType = "MONTHLY_REVERSAL"
-	ManagementOperationTransactionEventsTypeFee                        ManagementOperationTransactionEventsType = "FEE"
-	ManagementOperationTransactionEventsTypeFeeReversal                ManagementOperationTransactionEventsType = "FEE_REVERSAL"
+	ManagementOperationTransactionEventsTypeLossWriteOff                   ManagementOperationTransactionEventsType = "LOSS_WRITE_OFF"
+	ManagementOperationTransactionEventsTypeCashBack                       ManagementOperationTransactionEventsType = "CASH_BACK"
+	ManagementOperationTransactionEventsTypeCashBackReversal               ManagementOperationTransactionEventsType = "CASH_BACK_REVERSAL"
+	ManagementOperationTransactionEventsTypeCurrencyConversion             ManagementOperationTransactionEventsType = "CURRENCY_CONVERSION"
+	ManagementOperationTransactionEventsTypeCurrencyConversionReversal     ManagementOperationTransactionEventsType = "CURRENCY_CONVERSION_REVERSAL"
+	ManagementOperationTransactionEventsTypeInterest                       ManagementOperationTransactionEventsType = "INTEREST"
+	ManagementOperationTransactionEventsTypeInterestReversal               ManagementOperationTransactionEventsType = "INTEREST_REVERSAL"
+	ManagementOperationTransactionEventsTypeExternalInterestEarned         ManagementOperationTransactionEventsType = "EXTERNAL_INTEREST_EARNED"
+	ManagementOperationTransactionEventsTypeExternalInterestEarnedReversal ManagementOperationTransactionEventsType = "EXTERNAL_INTEREST_EARNED_REVERSAL"
+	ManagementOperationTransactionEventsTypeInstallmentFee                 ManagementOperationTransactionEventsType = "INSTALLMENT_FEE"
+	ManagementOperationTransactionEventsTypeInstallmentFeeReversal         ManagementOperationTransactionEventsType = "INSTALLMENT_FEE_REVERSAL"
+	ManagementOperationTransactionEventsTypeLatePayment                    ManagementOperationTransactionEventsType = "LATE_PAYMENT"
+	ManagementOperationTransactionEventsTypeLatePaymentReversal            ManagementOperationTransactionEventsType = "LATE_PAYMENT_REVERSAL"
+	ManagementOperationTransactionEventsTypeBillingError                   ManagementOperationTransactionEventsType = "BILLING_ERROR"
+	ManagementOperationTransactionEventsTypeBillingErrorReversal           ManagementOperationTransactionEventsType = "BILLING_ERROR_REVERSAL"
+	ManagementOperationTransactionEventsTypeProvisionalCredit              ManagementOperationTransactionEventsType = "PROVISIONAL_CREDIT"
+	ManagementOperationTransactionEventsTypeProvisionalCreditReversal      ManagementOperationTransactionEventsType = "PROVISIONAL_CREDIT_REVERSAL"
+	ManagementOperationTransactionEventsTypeReturnedPayment                ManagementOperationTransactionEventsType = "RETURNED_PAYMENT"
+	ManagementOperationTransactionEventsTypeReturnedPaymentReversal        ManagementOperationTransactionEventsType = "RETURNED_PAYMENT_REVERSAL"
+	ManagementOperationTransactionEventsTypeDisputeWon                     ManagementOperationTransactionEventsType = "DISPUTE_WON"
+	ManagementOperationTransactionEventsTypeDisputeWonReversal             ManagementOperationTransactionEventsType = "DISPUTE_WON_REVERSAL"
+	ManagementOperationTransactionEventsTypeDisburse                       ManagementOperationTransactionEventsType = "DISBURSE"
+	ManagementOperationTransactionEventsTypeDisburseReversal               ManagementOperationTransactionEventsType = "DISBURSE_REVERSAL"
+	ManagementOperationTransactionEventsTypeAnnual                         ManagementOperationTransactionEventsType = "ANNUAL"
+	ManagementOperationTransactionEventsTypeAnnualReversal                 ManagementOperationTransactionEventsType = "ANNUAL_REVERSAL"
+	ManagementOperationTransactionEventsTypeQuarterly                      ManagementOperationTransactionEventsType = "QUARTERLY"
+	ManagementOperationTransactionEventsTypeQuarterlyReversal              ManagementOperationTransactionEventsType = "QUARTERLY_REVERSAL"
+	ManagementOperationTransactionEventsTypeMonthly                        ManagementOperationTransactionEventsType = "MONTHLY"
+	ManagementOperationTransactionEventsTypeMonthlyReversal                ManagementOperationTransactionEventsType = "MONTHLY_REVERSAL"
+	ManagementOperationTransactionEventsTypeFee                            ManagementOperationTransactionEventsType = "FEE"
+	ManagementOperationTransactionEventsTypeFeeReversal                    ManagementOperationTransactionEventsType = "FEE_REVERSAL"
 )
 
 func (r ManagementOperationTransactionEventsType) IsKnown() bool {
 	switch r {
-	case ManagementOperationTransactionEventsTypeLossWriteOff, ManagementOperationTransactionEventsTypeCashBack, ManagementOperationTransactionEventsTypeCashBackReversal, ManagementOperationTransactionEventsTypeCurrencyConversion, ManagementOperationTransactionEventsTypeCurrencyConversionReversal, ManagementOperationTransactionEventsTypeInterest, ManagementOperationTransactionEventsTypeInterestReversal, ManagementOperationTransactionEventsTypeInstallmentFee, ManagementOperationTransactionEventsTypeInstallmentFeeReversal, ManagementOperationTransactionEventsTypeLatePayment, ManagementOperationTransactionEventsTypeLatePaymentReversal, ManagementOperationTransactionEventsTypeBillingError, ManagementOperationTransactionEventsTypeBillingErrorReversal, ManagementOperationTransactionEventsTypeProvisionalCredit, ManagementOperationTransactionEventsTypeProvisionalCreditReversal, ManagementOperationTransactionEventsTypeReturnedPayment, ManagementOperationTransactionEventsTypeReturnedPaymentReversal, ManagementOperationTransactionEventsTypeDisputeWon, ManagementOperationTransactionEventsTypeDisputeWonReversal, ManagementOperationTransactionEventsTypeDisburse, ManagementOperationTransactionEventsTypeDisburseReversal, ManagementOperationTransactionEventsTypeAnnual, ManagementOperationTransactionEventsTypeAnnualReversal, ManagementOperationTransactionEventsTypeQuarterly, ManagementOperationTransactionEventsTypeQuarterlyReversal, ManagementOperationTransactionEventsTypeMonthly, ManagementOperationTransactionEventsTypeMonthlyReversal, ManagementOperationTransactionEventsTypeFee, ManagementOperationTransactionEventsTypeFeeReversal:
+	case ManagementOperationTransactionEventsTypeLossWriteOff, ManagementOperationTransactionEventsTypeCashBack, ManagementOperationTransactionEventsTypeCashBackReversal, ManagementOperationTransactionEventsTypeCurrencyConversion, ManagementOperationTransactionEventsTypeCurrencyConversionReversal, ManagementOperationTransactionEventsTypeInterest, ManagementOperationTransactionEventsTypeInterestReversal, ManagementOperationTransactionEventsTypeExternalInterestEarned, ManagementOperationTransactionEventsTypeExternalInterestEarnedReversal, ManagementOperationTransactionEventsTypeInstallmentFee, ManagementOperationTransactionEventsTypeInstallmentFeeReversal, ManagementOperationTransactionEventsTypeLatePayment, ManagementOperationTransactionEventsTypeLatePaymentReversal, ManagementOperationTransactionEventsTypeBillingError, ManagementOperationTransactionEventsTypeBillingErrorReversal, ManagementOperationTransactionEventsTypeProvisionalCredit, ManagementOperationTransactionEventsTypeProvisionalCreditReversal, ManagementOperationTransactionEventsTypeReturnedPayment, ManagementOperationTransactionEventsTypeReturnedPaymentReversal, ManagementOperationTransactionEventsTypeDisputeWon, ManagementOperationTransactionEventsTypeDisputeWonReversal, ManagementOperationTransactionEventsTypeDisburse, ManagementOperationTransactionEventsTypeDisburseReversal, ManagementOperationTransactionEventsTypeAnnual, ManagementOperationTransactionEventsTypeAnnualReversal, ManagementOperationTransactionEventsTypeQuarterly, ManagementOperationTransactionEventsTypeQuarterlyReversal, ManagementOperationTransactionEventsTypeMonthly, ManagementOperationTransactionEventsTypeMonthlyReversal, ManagementOperationTransactionEventsTypeFee, ManagementOperationTransactionEventsTypeFeeReversal:
 		return true
 	}
 	return false
@@ -479,24 +481,25 @@ func (r ManagementOperationNewParamsDirection) IsKnown() bool {
 type ManagementOperationNewParamsEventType string
 
 const (
-	ManagementOperationNewParamsEventTypeCashBack           ManagementOperationNewParamsEventType = "CASH_BACK"
-	ManagementOperationNewParamsEventTypeCurrencyConversion ManagementOperationNewParamsEventType = "CURRENCY_CONVERSION"
-	ManagementOperationNewParamsEventTypeInstallmentFee     ManagementOperationNewParamsEventType = "INSTALLMENT_FEE"
-	ManagementOperationNewParamsEventTypeLatePayment        ManagementOperationNewParamsEventType = "LATE_PAYMENT"
-	ManagementOperationNewParamsEventTypeBillingError       ManagementOperationNewParamsEventType = "BILLING_ERROR"
-	ManagementOperationNewParamsEventTypeProvisionalCredit  ManagementOperationNewParamsEventType = "PROVISIONAL_CREDIT"
-	ManagementOperationNewParamsEventTypeReturnedPayment    ManagementOperationNewParamsEventType = "RETURNED_PAYMENT"
-	ManagementOperationNewParamsEventTypeDisputeWon         ManagementOperationNewParamsEventType = "DISPUTE_WON"
-	ManagementOperationNewParamsEventTypeDisburse           ManagementOperationNewParamsEventType = "DISBURSE"
-	ManagementOperationNewParamsEventTypeAnnual             ManagementOperationNewParamsEventType = "ANNUAL"
-	ManagementOperationNewParamsEventTypeQuarterly          ManagementOperationNewParamsEventType = "QUARTERLY"
-	ManagementOperationNewParamsEventTypeMonthly            ManagementOperationNewParamsEventType = "MONTHLY"
-	ManagementOperationNewParamsEventTypeFee                ManagementOperationNewParamsEventType = "FEE"
+	ManagementOperationNewParamsEventTypeCashBack               ManagementOperationNewParamsEventType = "CASH_BACK"
+	ManagementOperationNewParamsEventTypeCurrencyConversion     ManagementOperationNewParamsEventType = "CURRENCY_CONVERSION"
+	ManagementOperationNewParamsEventTypeInstallmentFee         ManagementOperationNewParamsEventType = "INSTALLMENT_FEE"
+	ManagementOperationNewParamsEventTypeLatePayment            ManagementOperationNewParamsEventType = "LATE_PAYMENT"
+	ManagementOperationNewParamsEventTypeBillingError           ManagementOperationNewParamsEventType = "BILLING_ERROR"
+	ManagementOperationNewParamsEventTypeProvisionalCredit      ManagementOperationNewParamsEventType = "PROVISIONAL_CREDIT"
+	ManagementOperationNewParamsEventTypeReturnedPayment        ManagementOperationNewParamsEventType = "RETURNED_PAYMENT"
+	ManagementOperationNewParamsEventTypeDisputeWon             ManagementOperationNewParamsEventType = "DISPUTE_WON"
+	ManagementOperationNewParamsEventTypeDisburse               ManagementOperationNewParamsEventType = "DISBURSE"
+	ManagementOperationNewParamsEventTypeAnnual                 ManagementOperationNewParamsEventType = "ANNUAL"
+	ManagementOperationNewParamsEventTypeQuarterly              ManagementOperationNewParamsEventType = "QUARTERLY"
+	ManagementOperationNewParamsEventTypeMonthly                ManagementOperationNewParamsEventType = "MONTHLY"
+	ManagementOperationNewParamsEventTypeFee                    ManagementOperationNewParamsEventType = "FEE"
+	ManagementOperationNewParamsEventTypeExternalInterestEarned ManagementOperationNewParamsEventType = "EXTERNAL_INTEREST_EARNED"
 )
 
 func (r ManagementOperationNewParamsEventType) IsKnown() bool {
 	switch r {
-	case ManagementOperationNewParamsEventTypeCashBack, ManagementOperationNewParamsEventTypeCurrencyConversion, ManagementOperationNewParamsEventTypeInstallmentFee, ManagementOperationNewParamsEventTypeLatePayment, ManagementOperationNewParamsEventTypeBillingError, ManagementOperationNewParamsEventTypeProvisionalCredit, ManagementOperationNewParamsEventTypeReturnedPayment, ManagementOperationNewParamsEventTypeDisputeWon, ManagementOperationNewParamsEventTypeDisburse, ManagementOperationNewParamsEventTypeAnnual, ManagementOperationNewParamsEventTypeQuarterly, ManagementOperationNewParamsEventTypeMonthly, ManagementOperationNewParamsEventTypeFee:
+	case ManagementOperationNewParamsEventTypeCashBack, ManagementOperationNewParamsEventTypeCurrencyConversion, ManagementOperationNewParamsEventTypeInstallmentFee, ManagementOperationNewParamsEventTypeLatePayment, ManagementOperationNewParamsEventTypeBillingError, ManagementOperationNewParamsEventTypeProvisionalCredit, ManagementOperationNewParamsEventTypeReturnedPayment, ManagementOperationNewParamsEventTypeDisputeWon, ManagementOperationNewParamsEventTypeDisburse, ManagementOperationNewParamsEventTypeAnnual, ManagementOperationNewParamsEventTypeQuarterly, ManagementOperationNewParamsEventTypeMonthly, ManagementOperationNewParamsEventTypeFee, ManagementOperationNewParamsEventTypeExternalInterestEarned:
 		return true
 	}
 	return false

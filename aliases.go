@@ -341,6 +341,12 @@ const FinancialEventTypeExternalFednowReversed = shared.FinancialEventTypeExtern
 const FinancialEventTypeExternalFednowSettled = shared.FinancialEventTypeExternalFednowSettled
 
 // This is an alias to an internal value.
+const FinancialEventTypeExternalInterestEarned = shared.FinancialEventTypeExternalInterestEarned
+
+// This is an alias to an internal value.
+const FinancialEventTypeExternalInterestEarnedReversal = shared.FinancialEventTypeExternalInterestEarnedReversal
+
+// This is an alias to an internal value.
 const FinancialEventTypeExternalRtpCanceled = shared.FinancialEventTypeExternalRtpCanceled
 
 // This is an alias to an internal value.
