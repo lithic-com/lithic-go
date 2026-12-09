@@ -187,25 +187,22 @@ type Account struct {
 	//     of the above categories. A comment should be provided to specify the
 	//     particular reason.
 	Substatus AccountSubstatus `json:"substatus" api:"nullable"`
-	// Deprecated: deprecated
-	VerificationAddress AccountVerificationAddress `json:"verification_address"`
-	JSON                accountJSON                `json:"-"`
+	JSON      accountJSON      `json:"-"`
 }
 
 // accountJSON contains the JSON metadata for the struct [Account]
 type accountJSON struct {
-	Token               apijson.Field
-	Created             apijson.Field
-	SpendLimit          apijson.Field
-	State               apijson.Field
-	AccountHolder       apijson.Field
-	AuthRuleTokens      apijson.Field
-	CardholderCurrency  apijson.Field
-	Comment             apijson.Field
-	Substatus           apijson.Field
-	VerificationAddress apijson.Field
-	raw                 string
-	ExtraFields         map[string]apijson.Field
+	Token              apijson.Field
+	Created            apijson.Field
+	SpendLimit         apijson.Field
+	State              apijson.Field
+	AccountHolder      apijson.Field
+	AuthRuleTokens     apijson.Field
+	CardholderCurrency apijson.Field
+	Comment            apijson.Field
+	Substatus          apijson.Field
+	raw                string
+	ExtraFields        map[string]apijson.Field
 }
 
 func (r *Account) UnmarshalJSON(data []byte) (err error) {
@@ -355,47 +352,6 @@ func (r AccountSubstatus) IsKnown() bool {
 		return true
 	}
 	return false
-}
-
-// Deprecated: deprecated
-type AccountVerificationAddress struct {
-	// Valid deliverable address (no PO boxes).
-	Address1 string `json:"address1" api:"required"`
-	// City name.
-	City string `json:"city" api:"required"`
-	// Country name. Only USA is currently supported.
-	Country string `json:"country" api:"required"`
-	// Valid postal code. Only USA postal codes (ZIP codes) are currently supported,
-	// entered as a five-digit postal code or nine-digit postal code (ZIP+4) using the
-	// format 12345-1234.
-	PostalCode string `json:"postal_code" api:"required"`
-	// Valid state code. Only USA state codes are currently supported, entered in
-	// uppercase ISO 3166-2 two-character format.
-	State string `json:"state" api:"required"`
-	// Unit or apartment number (if applicable).
-	Address2 string                         `json:"address2"`
-	JSON     accountVerificationAddressJSON `json:"-"`
-}
-
-// accountVerificationAddressJSON contains the JSON metadata for the struct
-// [AccountVerificationAddress]
-type accountVerificationAddressJSON struct {
-	Address1    apijson.Field
-	City        apijson.Field
-	Country     apijson.Field
-	PostalCode  apijson.Field
-	State       apijson.Field
-	Address2    apijson.Field
-	raw         string
-	ExtraFields map[string]apijson.Field
-}
-
-func (r *AccountVerificationAddress) UnmarshalJSON(data []byte) (err error) {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func (r accountVerificationAddressJSON) RawJSON() string {
-	return r.raw
 }
 
 type AccountSpendLimits struct {
@@ -563,11 +519,6 @@ type AccountUpdateParams struct {
 	//     of the above categories. A comment should be provided to specify the
 	//     particular reason.
 	Substatus param.Field[AccountUpdateParamsSubstatus] `json:"substatus"`
-	// Address used during Address Verification Service (AVS) checks during
-	// transactions if enabled via Auth Rules. This field is deprecated as AVS checks
-	// are no longer supported by Auth Rules. The field will be removed from the schema
-	// in a future release.
-	VerificationAddress param.Field[AccountUpdateParamsVerificationAddress] `json:"verification_address"`
 }
 
 func (r AccountUpdateParams) MarshalJSON() (data []byte, err error) {
@@ -637,25 +588,6 @@ func (r AccountUpdateParamsSubstatus) IsKnown() bool {
 		return true
 	}
 	return false
-}
-
-// Address used during Address Verification Service (AVS) checks during
-// transactions if enabled via Auth Rules. This field is deprecated as AVS checks
-// are no longer supported by Auth Rules. The field will be removed from the schema
-// in a future release.
-//
-// Deprecated: deprecated
-type AccountUpdateParamsVerificationAddress struct {
-	Address1   param.Field[string] `json:"address1"`
-	Address2   param.Field[string] `json:"address2"`
-	City       param.Field[string] `json:"city"`
-	Country    param.Field[string] `json:"country"`
-	PostalCode param.Field[string] `json:"postal_code"`
-	State      param.Field[string] `json:"state"`
-}
-
-func (r AccountUpdateParamsVerificationAddress) MarshalJSON() (data []byte, err error) {
-	return apijson.MarshalRoot(r)
 }
 
 type AccountListParams struct {

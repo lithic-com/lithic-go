@@ -59,14 +59,6 @@ func TestAccountUpdateWithOptionalParams(t *testing.T) {
 			MonthlySpendLimit:  lithic.F(int64(0)),
 			State:              lithic.F(lithic.AccountUpdateParamsStateActive),
 			Substatus:          lithic.F(lithic.AccountUpdateParamsSubstatusFraudIdentified),
-			VerificationAddress: lithic.F(lithic.AccountUpdateParamsVerificationAddress{
-				Address1:   lithic.F("address1"),
-				Address2:   lithic.F("address2"),
-				City:       lithic.F("city"),
-				Country:    lithic.F("country"),
-				PostalCode: lithic.F("postal_code"),
-				State:      lithic.F("state"),
-			}),
 		},
 	)
 	if err != nil {
