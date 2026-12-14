@@ -96,6 +96,8 @@ type Statement struct {
 	CreditLimit int64 `json:"credit_limit" api:"required"`
 	// Globally unique identifier for a credit product
 	CreditProductToken string `json:"credit_product_token" api:"required,nullable"`
+	// 3-character alphabetic ISO 4217 code for the currency of the statement
+	Currency string `json:"currency" api:"required"`
 	// Number of days in the billing cycle
 	DaysInBillingCycle int64 `json:"days_in_billing_cycle" api:"required"`
 	// Balance at the end of the billing period. For charge cards, this should be the
@@ -136,6 +138,7 @@ type statementJSON struct {
 	Created               apijson.Field
 	CreditLimit           apijson.Field
 	CreditProductToken    apijson.Field
+	Currency              apijson.Field
 	DaysInBillingCycle    apijson.Field
 	EndingBalance         apijson.Field
 	FinancialAccountToken apijson.Field

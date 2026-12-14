@@ -121,6 +121,8 @@ type LoanTape struct {
 	CreditLimit int64 `json:"credit_limit" api:"required"`
 	// Globally unique identifier for a credit product
 	CreditProductToken string `json:"credit_product_token" api:"required"`
+	// 3-character alphabetic ISO 4217 code for the currency of the loan tape
+	Currency string `json:"currency" api:"required"`
 	// Date of transactions that this loan tape covers
 	Date      time.Time       `json:"date" api:"required" format:"date"`
 	DayTotals StatementTotals `json:"day_totals" api:"required"`
@@ -162,6 +164,7 @@ type loanTapeJSON struct {
 	Created                  apijson.Field
 	CreditLimit              apijson.Field
 	CreditProductToken       apijson.Field
+	Currency                 apijson.Field
 	Date                     apijson.Field
 	DayTotals                apijson.Field
 	EndingBalance            apijson.Field

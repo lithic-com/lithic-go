@@ -90,6 +90,8 @@ type InstallmentPlan struct {
 	ClosedAt time.Time `json:"closed_at" api:"required,nullable" format:"date"`
 	// Timestamp of when the installment plan was created
 	Created time.Time `json:"created" api:"required" format:"date-time"`
+	// 3-character alphabetic ISO 4217 code for the currency of the installment plan
+	Currency string `json:"currency" api:"required"`
 	// Enrollment fee charged when the plan was created in cents
 	FeeAmount int64 `json:"fee_amount" api:"required"`
 	// Globally unique identifier for a financial account
@@ -134,6 +136,7 @@ type installmentPlanJSON struct {
 	Token                     apijson.Field
 	ClosedAt                  apijson.Field
 	Created                   apijson.Field
+	Currency                  apijson.Field
 	FeeAmount                 apijson.Field
 	FinancialAccountToken     apijson.Field
 	InstallmentPlanAdjustment apijson.Field
