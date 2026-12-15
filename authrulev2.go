@@ -1168,6 +1168,13 @@ type AuthRuleCondition struct {
 	//   - `CASH_AMOUNT`: The cash amount of the transaction in minor units (cents). This
 	//     represents the amount of cash being withdrawn or advanced. Use an integer
 	//     value.
+	//   - `AMOUNT_CERTAINTY`: Whether the authorization amount is final or an estimate
+	//     that the merchant may revise when the transaction clears. Valid values are
+	//     `FINAL`, `ESTIMATED`, `UNKNOWN`. `FINAL` applies only where the network
+	//     explicitly marks the amount as final. `UNKNOWN` means the network did not
+	//     indicate finality. When the authorization has no amount to assess, such as a
+	//     zero-amount account verification, the attribute has no value and matches no
+	//     condition, including `IS_NOT_ONE_OF`.
 	//   - `RISK_SCORE`: Network-provided score assessing risk level associated with a
 	//     given authorization. Scores are on a range of 0-999, with 0 representing the
 	//     lowest risk and 999 representing the highest risk. For Visa transactions,
@@ -1187,6 +1194,11 @@ type AuthRuleCondition struct {
 	//     the trailing 24 hours up and until the authorization. Use an integer value.
 	//   - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
 	//     `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
+	//   - `CARD_TYPE`: The type of the card associated with the transaction. Valid
+	//     values are `MERCHANT_LOCKED`, `PHYSICAL`, `SINGLE_USE`, `VIRTUAL`.
+	//   - `CARD_PROGRAM_FAMILY`: The program family of the card associated with the
+	//     transaction. Valid values are `CONSUMER`, `COMMERCIAL`. For programs with no
+	//     family configured, the family is treated as `CONSUMER`.
 	//   - `PIN_ENTERED`: Indicates whether a PIN was entered during the transaction.
 	//     Valid values are `TRUE`, `FALSE`.
 	//   - `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`,
@@ -1418,6 +1430,13 @@ type AuthRuleConditionParam struct {
 	//   - `CASH_AMOUNT`: The cash amount of the transaction in minor units (cents). This
 	//     represents the amount of cash being withdrawn or advanced. Use an integer
 	//     value.
+	//   - `AMOUNT_CERTAINTY`: Whether the authorization amount is final or an estimate
+	//     that the merchant may revise when the transaction clears. Valid values are
+	//     `FINAL`, `ESTIMATED`, `UNKNOWN`. `FINAL` applies only where the network
+	//     explicitly marks the amount as final. `UNKNOWN` means the network did not
+	//     indicate finality. When the authorization has no amount to assess, such as a
+	//     zero-amount account verification, the attribute has no value and matches no
+	//     condition, including `IS_NOT_ONE_OF`.
 	//   - `RISK_SCORE`: Network-provided score assessing risk level associated with a
 	//     given authorization. Scores are on a range of 0-999, with 0 representing the
 	//     lowest risk and 999 representing the highest risk. For Visa transactions,
@@ -1437,6 +1456,11 @@ type AuthRuleConditionParam struct {
 	//     the trailing 24 hours up and until the authorization. Use an integer value.
 	//   - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
 	//     `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
+	//   - `CARD_TYPE`: The type of the card associated with the transaction. Valid
+	//     values are `MERCHANT_LOCKED`, `PHYSICAL`, `SINGLE_USE`, `VIRTUAL`.
+	//   - `CARD_PROGRAM_FAMILY`: The program family of the card associated with the
+	//     transaction. Valid values are `CONSUMER`, `COMMERCIAL`. For programs with no
+	//     family configured, the family is treated as `CONSUMER`.
 	//   - `PIN_ENTERED`: Indicates whether a PIN was entered during the transaction.
 	//     Valid values are `TRUE`, `FALSE`.
 	//   - `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`,
@@ -3438,6 +3462,13 @@ func (r ConditionalACHPaymentUpdateActionParametersConditionsAttribute) IsKnown(
 //   - `CASH_AMOUNT`: The cash amount of the transaction in minor units (cents). This
 //     represents the amount of cash being withdrawn or advanced. Use an integer
 //     value.
+//   - `AMOUNT_CERTAINTY`: Whether the authorization amount is final or an estimate
+//     that the merchant may revise when the transaction clears. Valid values are
+//     `FINAL`, `ESTIMATED`, `UNKNOWN`. `FINAL` applies only where the network
+//     explicitly marks the amount as final. `UNKNOWN` means the network did not
+//     indicate finality. When the authorization has no amount to assess, such as a
+//     zero-amount account verification, the attribute has no value and matches no
+//     condition, including `IS_NOT_ONE_OF`.
 //   - `RISK_SCORE`: Network-provided score assessing risk level associated with a
 //     given authorization. Scores are on a range of 0-999, with 0 representing the
 //     lowest risk and 999 representing the highest risk. For Visa transactions,
@@ -3457,6 +3488,11 @@ func (r ConditionalACHPaymentUpdateActionParametersConditionsAttribute) IsKnown(
 //     the trailing 24 hours up and until the authorization. Use an integer value.
 //   - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
 //     `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
+//   - `CARD_TYPE`: The type of the card associated with the transaction. Valid
+//     values are `MERCHANT_LOCKED`, `PHYSICAL`, `SINGLE_USE`, `VIRTUAL`.
+//   - `CARD_PROGRAM_FAMILY`: The program family of the card associated with the
+//     transaction. Valid values are `CONSUMER`, `COMMERCIAL`. For programs with no
+//     family configured, the family is treated as `CONSUMER`.
 //   - `PIN_ENTERED`: Indicates whether a PIN was entered during the transaction.
 //     Valid values are `TRUE`, `FALSE`.
 //   - `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`,
@@ -3537,6 +3573,7 @@ const (
 	ConditionalAttributePanEntryMode                ConditionalAttribute = "PAN_ENTRY_MODE"
 	ConditionalAttributeTransactionAmount           ConditionalAttribute = "TRANSACTION_AMOUNT"
 	ConditionalAttributeCashAmount                  ConditionalAttribute = "CASH_AMOUNT"
+	ConditionalAttributeAmountCertainty             ConditionalAttribute = "AMOUNT_CERTAINTY"
 	ConditionalAttributeRiskScore                   ConditionalAttribute = "RISK_SCORE"
 	ConditionalAttributeCardTransactionCount15M     ConditionalAttribute = "CARD_TRANSACTION_COUNT_15M"
 	ConditionalAttributeCardTransactionCount1H      ConditionalAttribute = "CARD_TRANSACTION_COUNT_1H"
@@ -3545,6 +3582,8 @@ const (
 	ConditionalAttributeCardDeclineCount1H          ConditionalAttribute = "CARD_DECLINE_COUNT_1H"
 	ConditionalAttributeCardDeclineCount24H         ConditionalAttribute = "CARD_DECLINE_COUNT_24H"
 	ConditionalAttributeCardState                   ConditionalAttribute = "CARD_STATE"
+	ConditionalAttributeCardType                    ConditionalAttribute = "CARD_TYPE"
+	ConditionalAttributeCardProgramFamily           ConditionalAttribute = "CARD_PROGRAM_FAMILY"
 	ConditionalAttributePinEntered                  ConditionalAttribute = "PIN_ENTERED"
 	ConditionalAttributePinStatus                   ConditionalAttribute = "PIN_STATUS"
 	ConditionalAttributeWalletType                  ConditionalAttribute = "WALLET_TYPE"
@@ -3570,7 +3609,7 @@ const (
 
 func (r ConditionalAttribute) IsKnown() bool {
 	switch r {
-	case ConditionalAttributeMcc, ConditionalAttributeCountry, ConditionalAttributeCurrency, ConditionalAttributeMerchantID, ConditionalAttributeDescriptor, ConditionalAttributeLiabilityShift, ConditionalAttributePanEntryMode, ConditionalAttributeTransactionAmount, ConditionalAttributeCashAmount, ConditionalAttributeRiskScore, ConditionalAttributeCardTransactionCount15M, ConditionalAttributeCardTransactionCount1H, ConditionalAttributeCardTransactionCount24H, ConditionalAttributeCardDeclineCount15M, ConditionalAttributeCardDeclineCount1H, ConditionalAttributeCardDeclineCount24H, ConditionalAttributeCardState, ConditionalAttributePinEntered, ConditionalAttributePinStatus, ConditionalAttributeWalletType, ConditionalAttributeTransactionInitiator, ConditionalAttributeAddressMatch, ConditionalAttributeServiceLocationState, ConditionalAttributeServiceLocationPostalCode, ConditionalAttributeCardAge, ConditionalAttributeIsDomestic, ConditionalAttributeAccountAge, ConditionalAttributeAmountZScore, ConditionalAttributeIsNewCountry, ConditionalAttributeIsNewMcc, ConditionalAttributeIsFirstTransaction, ConditionalAttributeConsecutiveDeclines, ConditionalAttributeTimeSinceLastTransaction, ConditionalAttributeDistinctCountryCount, ConditionalAttributeIsNewMerchant, ConditionalAttributeThreeDSSuccessRate, ConditionalAttributeTravelSpeed, ConditionalAttributeDistanceFromLastTransaction:
+	case ConditionalAttributeMcc, ConditionalAttributeCountry, ConditionalAttributeCurrency, ConditionalAttributeMerchantID, ConditionalAttributeDescriptor, ConditionalAttributeLiabilityShift, ConditionalAttributePanEntryMode, ConditionalAttributeTransactionAmount, ConditionalAttributeCashAmount, ConditionalAttributeAmountCertainty, ConditionalAttributeRiskScore, ConditionalAttributeCardTransactionCount15M, ConditionalAttributeCardTransactionCount1H, ConditionalAttributeCardTransactionCount24H, ConditionalAttributeCardDeclineCount15M, ConditionalAttributeCardDeclineCount1H, ConditionalAttributeCardDeclineCount24H, ConditionalAttributeCardState, ConditionalAttributeCardType, ConditionalAttributeCardProgramFamily, ConditionalAttributePinEntered, ConditionalAttributePinStatus, ConditionalAttributeWalletType, ConditionalAttributeTransactionInitiator, ConditionalAttributeAddressMatch, ConditionalAttributeServiceLocationState, ConditionalAttributeServiceLocationPostalCode, ConditionalAttributeCardAge, ConditionalAttributeIsDomestic, ConditionalAttributeAccountAge, ConditionalAttributeAmountZScore, ConditionalAttributeIsNewCountry, ConditionalAttributeIsNewMcc, ConditionalAttributeIsFirstTransaction, ConditionalAttributeConsecutiveDeclines, ConditionalAttributeTimeSinceLastTransaction, ConditionalAttributeDistinctCountryCount, ConditionalAttributeIsNewMerchant, ConditionalAttributeThreeDSSuccessRate, ConditionalAttributeTravelSpeed, ConditionalAttributeDistanceFromLastTransaction:
 		return true
 	}
 	return false
@@ -3799,6 +3838,12 @@ type ConditionalCardTransactionUpdateActionParametersCondition struct {
 	//   - `WALLET_TYPE`: For transactions using a digital wallet token, indicates the
 	//     source of the token. Valid values are `APPLE_PAY`, `GOOGLE_PAY`,
 	//     `SAMSUNG_PAY`, `MASTERPASS`, `MERCHANT`, `OTHER`, `NONE`.
+	//   - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
+	//     `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
+	//   - `CARD_TYPE`: The type of the card associated with the transaction. Valid
+	//     values are `MERCHANT_LOCKED`, `PHYSICAL`, `SINGLE_USE`, `VIRTUAL`.
+	//   - `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`,
+	//     `OK`, `BLOCKED`.
 	//   - `CARD_AGE`: The age of the card in seconds at the time of evaluation. Use an
 	//     integer value.
 	//   - `ACCOUNT_AGE`: The age of the account holder's account in seconds at the time
@@ -3929,6 +3974,12 @@ func (r conditionalCardTransactionUpdateActionParametersConditionJSON) RawJSON()
 //   - `WALLET_TYPE`: For transactions using a digital wallet token, indicates the
 //     source of the token. Valid values are `APPLE_PAY`, `GOOGLE_PAY`,
 //     `SAMSUNG_PAY`, `MASTERPASS`, `MERCHANT`, `OTHER`, `NONE`.
+//   - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
+//     `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
+//   - `CARD_TYPE`: The type of the card associated with the transaction. Valid
+//     values are `MERCHANT_LOCKED`, `PHYSICAL`, `SINGLE_USE`, `VIRTUAL`.
+//   - `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`,
+//     `OK`, `BLOCKED`.
 //   - `CARD_AGE`: The age of the card in seconds at the time of evaluation. Use an
 //     integer value.
 //   - `ACCOUNT_AGE`: The age of the account holder's account in seconds at the time
@@ -3995,6 +4046,9 @@ const (
 	ConditionalCardTransactionUpdateActionParametersConditionsAttributeLiabilityShift              ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "LIABILITY_SHIFT"
 	ConditionalCardTransactionUpdateActionParametersConditionsAttributePanEntryMode                ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "PAN_ENTRY_MODE"
 	ConditionalCardTransactionUpdateActionParametersConditionsAttributeWalletType                  ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "WALLET_TYPE"
+	ConditionalCardTransactionUpdateActionParametersConditionsAttributeCardState                   ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "CARD_STATE"
+	ConditionalCardTransactionUpdateActionParametersConditionsAttributeCardType                    ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "CARD_TYPE"
+	ConditionalCardTransactionUpdateActionParametersConditionsAttributePinStatus                   ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "PIN_STATUS"
 	ConditionalCardTransactionUpdateActionParametersConditionsAttributeCardAge                     ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "CARD_AGE"
 	ConditionalCardTransactionUpdateActionParametersConditionsAttributeAccountAge                  ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "ACCOUNT_AGE"
 	ConditionalCardTransactionUpdateActionParametersConditionsAttributeSpendVelocityCount          ConditionalCardTransactionUpdateActionParametersConditionsAttribute = "SPEND_VELOCITY_COUNT"
@@ -4014,7 +4068,7 @@ const (
 
 func (r ConditionalCardTransactionUpdateActionParametersConditionsAttribute) IsKnown() bool {
 	switch r {
-	case ConditionalCardTransactionUpdateActionParametersConditionsAttributeMcc, ConditionalCardTransactionUpdateActionParametersConditionsAttributeCountry, ConditionalCardTransactionUpdateActionParametersConditionsAttributeCurrency, ConditionalCardTransactionUpdateActionParametersConditionsAttributeMerchantID, ConditionalCardTransactionUpdateActionParametersConditionsAttributeDescriptor, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTransactionAmount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeRiskScore, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTransactionStatus, ConditionalCardTransactionUpdateActionParametersConditionsAttributeLastEventType, ConditionalCardTransactionUpdateActionParametersConditionsAttributeLiabilityShift, ConditionalCardTransactionUpdateActionParametersConditionsAttributePanEntryMode, ConditionalCardTransactionUpdateActionParametersConditionsAttributeWalletType, ConditionalCardTransactionUpdateActionParametersConditionsAttributeCardAge, ConditionalCardTransactionUpdateActionParametersConditionsAttributeAccountAge, ConditionalCardTransactionUpdateActionParametersConditionsAttributeSpendVelocityCount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeSpendVelocityAmount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeAmountZScore, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsNewCountry, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsNewMcc, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsFirstTransaction, ConditionalCardTransactionUpdateActionParametersConditionsAttributeConsecutiveDeclines, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTimeSinceLastTransaction, ConditionalCardTransactionUpdateActionParametersConditionsAttributeDistinctCountryCount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsNewMerchant, ConditionalCardTransactionUpdateActionParametersConditionsAttributeThreeDSSuccessRate, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTravelSpeed, ConditionalCardTransactionUpdateActionParametersConditionsAttributeDistanceFromLastTransaction:
+	case ConditionalCardTransactionUpdateActionParametersConditionsAttributeMcc, ConditionalCardTransactionUpdateActionParametersConditionsAttributeCountry, ConditionalCardTransactionUpdateActionParametersConditionsAttributeCurrency, ConditionalCardTransactionUpdateActionParametersConditionsAttributeMerchantID, ConditionalCardTransactionUpdateActionParametersConditionsAttributeDescriptor, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTransactionAmount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeRiskScore, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTransactionStatus, ConditionalCardTransactionUpdateActionParametersConditionsAttributeLastEventType, ConditionalCardTransactionUpdateActionParametersConditionsAttributeLiabilityShift, ConditionalCardTransactionUpdateActionParametersConditionsAttributePanEntryMode, ConditionalCardTransactionUpdateActionParametersConditionsAttributeWalletType, ConditionalCardTransactionUpdateActionParametersConditionsAttributeCardState, ConditionalCardTransactionUpdateActionParametersConditionsAttributeCardType, ConditionalCardTransactionUpdateActionParametersConditionsAttributePinStatus, ConditionalCardTransactionUpdateActionParametersConditionsAttributeCardAge, ConditionalCardTransactionUpdateActionParametersConditionsAttributeAccountAge, ConditionalCardTransactionUpdateActionParametersConditionsAttributeSpendVelocityCount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeSpendVelocityAmount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeAmountZScore, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsNewCountry, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsNewMcc, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsFirstTransaction, ConditionalCardTransactionUpdateActionParametersConditionsAttributeConsecutiveDeclines, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTimeSinceLastTransaction, ConditionalCardTransactionUpdateActionParametersConditionsAttributeDistinctCountryCount, ConditionalCardTransactionUpdateActionParametersConditionsAttributeIsNewMerchant, ConditionalCardTransactionUpdateActionParametersConditionsAttributeThreeDSSuccessRate, ConditionalCardTransactionUpdateActionParametersConditionsAttributeTravelSpeed, ConditionalCardTransactionUpdateActionParametersConditionsAttributeDistanceFromLastTransaction:
 		return true
 	}
 	return false
