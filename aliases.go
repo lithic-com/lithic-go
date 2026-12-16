@@ -218,6 +218,9 @@ const FinancialEventTypeACHOriginationReviewed = shared.FinancialEventTypeACHOri
 const FinancialEventTypeACHOriginationSettled = shared.FinancialEventTypeACHOriginationSettled
 
 // This is an alias to an internal value.
+const FinancialEventTypeACHOriginationSubmitted = shared.FinancialEventTypeACHOriginationSubmitted
+
+// This is an alias to an internal value.
 const FinancialEventTypeACHReceiptProcessed = shared.FinancialEventTypeACHReceiptProcessed
 
 // This is an alias to an internal value.
