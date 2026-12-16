@@ -961,6 +961,7 @@ type TransactionResult string
 
 const (
 	TransactionResultAccountPaused               TransactionResult = "ACCOUNT_PAUSED"
+	TransactionResultAccountStateReview          TransactionResult = "ACCOUNT_STATE_REVIEW"
 	TransactionResultAccountStateTransactionFail TransactionResult = "ACCOUNT_STATE_TRANSACTION_FAIL"
 	TransactionResultApproved                    TransactionResult = "APPROVED"
 	TransactionResultBankConnectionError         TransactionResult = "BANK_CONNECTION_ERROR"
@@ -968,6 +969,7 @@ const (
 	TransactionResultCardClosed                  TransactionResult = "CARD_CLOSED"
 	TransactionResultCardPaused                  TransactionResult = "CARD_PAUSED"
 	TransactionResultDeclined                    TransactionResult = "DECLINED"
+	TransactionResultDoNotHonorAdvice            TransactionResult = "DO_NOT_HONOR_ADVICE"
 	TransactionResultFraudAdvice                 TransactionResult = "FRAUD_ADVICE"
 	TransactionResultIgnoredTtlExpiry            TransactionResult = "IGNORED_TTL_EXPIRY"
 	TransactionResultSuspectedFraud              TransactionResult = "SUSPECTED_FRAUD"
@@ -978,18 +980,20 @@ const (
 	TransactionResultInsufficientFundsPreload    TransactionResult = "INSUFFICIENT_FUNDS_PRELOAD"
 	TransactionResultInvalidTransaction          TransactionResult = "INVALID_TRANSACTION"
 	TransactionResultMerchantBlacklist           TransactionResult = "MERCHANT_BLACKLIST"
+	TransactionResultMerchantInvalidAdvice       TransactionResult = "MERCHANT_INVALID_ADVICE"
 	TransactionResultOriginalNotFound            TransactionResult = "ORIGINAL_NOT_FOUND"
 	TransactionResultPreviouslyCompleted         TransactionResult = "PREVIOUSLY_COMPLETED"
 	TransactionResultSingleUseRecharged          TransactionResult = "SINGLE_USE_RECHARGED"
 	TransactionResultSwitchInoperativeAdvice     TransactionResult = "SWITCH_INOPERATIVE_ADVICE"
 	TransactionResultUnauthorizedMerchant        TransactionResult = "UNAUTHORIZED_MERCHANT"
+	TransactionResultUnknownCarduser             TransactionResult = "UNKNOWN_CARDUSER"
 	TransactionResultUnknownHostTimeout          TransactionResult = "UNKNOWN_HOST_TIMEOUT"
 	TransactionResultUserTransactionLimit        TransactionResult = "USER_TRANSACTION_LIMIT"
 )
 
 func (r TransactionResult) IsKnown() bool {
 	switch r {
-	case TransactionResultAccountPaused, TransactionResultAccountStateTransactionFail, TransactionResultApproved, TransactionResultBankConnectionError, TransactionResultBankNotVerified, TransactionResultCardClosed, TransactionResultCardPaused, TransactionResultDeclined, TransactionResultFraudAdvice, TransactionResultIgnoredTtlExpiry, TransactionResultSuspectedFraud, TransactionResultInactiveAccount, TransactionResultIncorrectPin, TransactionResultInvalidCardDetails, TransactionResultInsufficientFunds, TransactionResultInsufficientFundsPreload, TransactionResultInvalidTransaction, TransactionResultMerchantBlacklist, TransactionResultOriginalNotFound, TransactionResultPreviouslyCompleted, TransactionResultSingleUseRecharged, TransactionResultSwitchInoperativeAdvice, TransactionResultUnauthorizedMerchant, TransactionResultUnknownHostTimeout, TransactionResultUserTransactionLimit:
+	case TransactionResultAccountPaused, TransactionResultAccountStateReview, TransactionResultAccountStateTransactionFail, TransactionResultApproved, TransactionResultBankConnectionError, TransactionResultBankNotVerified, TransactionResultCardClosed, TransactionResultCardPaused, TransactionResultDeclined, TransactionResultDoNotHonorAdvice, TransactionResultFraudAdvice, TransactionResultIgnoredTtlExpiry, TransactionResultSuspectedFraud, TransactionResultInactiveAccount, TransactionResultIncorrectPin, TransactionResultInvalidCardDetails, TransactionResultInsufficientFunds, TransactionResultInsufficientFundsPreload, TransactionResultInvalidTransaction, TransactionResultMerchantBlacklist, TransactionResultMerchantInvalidAdvice, TransactionResultOriginalNotFound, TransactionResultPreviouslyCompleted, TransactionResultSingleUseRecharged, TransactionResultSwitchInoperativeAdvice, TransactionResultUnauthorizedMerchant, TransactionResultUnknownCarduser, TransactionResultUnknownHostTimeout, TransactionResultUserTransactionLimit:
 		return true
 	}
 	return false
@@ -1526,6 +1530,7 @@ type TransactionEventsResult string
 
 const (
 	TransactionEventsResultAccountPaused               TransactionEventsResult = "ACCOUNT_PAUSED"
+	TransactionEventsResultAccountStateReview          TransactionEventsResult = "ACCOUNT_STATE_REVIEW"
 	TransactionEventsResultAccountStateTransactionFail TransactionEventsResult = "ACCOUNT_STATE_TRANSACTION_FAIL"
 	TransactionEventsResultApproved                    TransactionEventsResult = "APPROVED"
 	TransactionEventsResultBankConnectionError         TransactionEventsResult = "BANK_CONNECTION_ERROR"
@@ -1533,6 +1538,7 @@ const (
 	TransactionEventsResultCardClosed                  TransactionEventsResult = "CARD_CLOSED"
 	TransactionEventsResultCardPaused                  TransactionEventsResult = "CARD_PAUSED"
 	TransactionEventsResultDeclined                    TransactionEventsResult = "DECLINED"
+	TransactionEventsResultDoNotHonorAdvice            TransactionEventsResult = "DO_NOT_HONOR_ADVICE"
 	TransactionEventsResultFraudAdvice                 TransactionEventsResult = "FRAUD_ADVICE"
 	TransactionEventsResultIgnoredTtlExpiry            TransactionEventsResult = "IGNORED_TTL_EXPIRY"
 	TransactionEventsResultSuspectedFraud              TransactionEventsResult = "SUSPECTED_FRAUD"
@@ -1543,18 +1549,20 @@ const (
 	TransactionEventsResultInsufficientFundsPreload    TransactionEventsResult = "INSUFFICIENT_FUNDS_PRELOAD"
 	TransactionEventsResultInvalidTransaction          TransactionEventsResult = "INVALID_TRANSACTION"
 	TransactionEventsResultMerchantBlacklist           TransactionEventsResult = "MERCHANT_BLACKLIST"
+	TransactionEventsResultMerchantInvalidAdvice       TransactionEventsResult = "MERCHANT_INVALID_ADVICE"
 	TransactionEventsResultOriginalNotFound            TransactionEventsResult = "ORIGINAL_NOT_FOUND"
 	TransactionEventsResultPreviouslyCompleted         TransactionEventsResult = "PREVIOUSLY_COMPLETED"
 	TransactionEventsResultSingleUseRecharged          TransactionEventsResult = "SINGLE_USE_RECHARGED"
 	TransactionEventsResultSwitchInoperativeAdvice     TransactionEventsResult = "SWITCH_INOPERATIVE_ADVICE"
 	TransactionEventsResultUnauthorizedMerchant        TransactionEventsResult = "UNAUTHORIZED_MERCHANT"
+	TransactionEventsResultUnknownCarduser             TransactionEventsResult = "UNKNOWN_CARDUSER"
 	TransactionEventsResultUnknownHostTimeout          TransactionEventsResult = "UNKNOWN_HOST_TIMEOUT"
 	TransactionEventsResultUserTransactionLimit        TransactionEventsResult = "USER_TRANSACTION_LIMIT"
 )
 
 func (r TransactionEventsResult) IsKnown() bool {
 	switch r {
-	case TransactionEventsResultAccountPaused, TransactionEventsResultAccountStateTransactionFail, TransactionEventsResultApproved, TransactionEventsResultBankConnectionError, TransactionEventsResultBankNotVerified, TransactionEventsResultCardClosed, TransactionEventsResultCardPaused, TransactionEventsResultDeclined, TransactionEventsResultFraudAdvice, TransactionEventsResultIgnoredTtlExpiry, TransactionEventsResultSuspectedFraud, TransactionEventsResultInactiveAccount, TransactionEventsResultIncorrectPin, TransactionEventsResultInvalidCardDetails, TransactionEventsResultInsufficientFunds, TransactionEventsResultInsufficientFundsPreload, TransactionEventsResultInvalidTransaction, TransactionEventsResultMerchantBlacklist, TransactionEventsResultOriginalNotFound, TransactionEventsResultPreviouslyCompleted, TransactionEventsResultSingleUseRecharged, TransactionEventsResultSwitchInoperativeAdvice, TransactionEventsResultUnauthorizedMerchant, TransactionEventsResultUnknownHostTimeout, TransactionEventsResultUserTransactionLimit:
+	case TransactionEventsResultAccountPaused, TransactionEventsResultAccountStateReview, TransactionEventsResultAccountStateTransactionFail, TransactionEventsResultApproved, TransactionEventsResultBankConnectionError, TransactionEventsResultBankNotVerified, TransactionEventsResultCardClosed, TransactionEventsResultCardPaused, TransactionEventsResultDeclined, TransactionEventsResultDoNotHonorAdvice, TransactionEventsResultFraudAdvice, TransactionEventsResultIgnoredTtlExpiry, TransactionEventsResultSuspectedFraud, TransactionEventsResultInactiveAccount, TransactionEventsResultIncorrectPin, TransactionEventsResultInvalidCardDetails, TransactionEventsResultInsufficientFunds, TransactionEventsResultInsufficientFundsPreload, TransactionEventsResultInvalidTransaction, TransactionEventsResultMerchantBlacklist, TransactionEventsResultMerchantInvalidAdvice, TransactionEventsResultOriginalNotFound, TransactionEventsResultPreviouslyCompleted, TransactionEventsResultSingleUseRecharged, TransactionEventsResultSwitchInoperativeAdvice, TransactionEventsResultUnauthorizedMerchant, TransactionEventsResultUnknownCarduser, TransactionEventsResultUnknownHostTimeout, TransactionEventsResultUserTransactionLimit:
 		return true
 	}
 	return false

@@ -7717,11 +7717,13 @@ const (
 	ParsedWebhookEventResultApproved                    ParsedWebhookEventResult = "APPROVED"
 	ParsedWebhookEventResultDeclined                    ParsedWebhookEventResult = "DECLINED"
 	ParsedWebhookEventResultAccountPaused               ParsedWebhookEventResult = "ACCOUNT_PAUSED"
+	ParsedWebhookEventResultAccountStateReview          ParsedWebhookEventResult = "ACCOUNT_STATE_REVIEW"
 	ParsedWebhookEventResultAccountStateTransactionFail ParsedWebhookEventResult = "ACCOUNT_STATE_TRANSACTION_FAIL"
 	ParsedWebhookEventResultBankConnectionError         ParsedWebhookEventResult = "BANK_CONNECTION_ERROR"
 	ParsedWebhookEventResultBankNotVerified             ParsedWebhookEventResult = "BANK_NOT_VERIFIED"
 	ParsedWebhookEventResultCardClosed                  ParsedWebhookEventResult = "CARD_CLOSED"
 	ParsedWebhookEventResultCardPaused                  ParsedWebhookEventResult = "CARD_PAUSED"
+	ParsedWebhookEventResultDoNotHonorAdvice            ParsedWebhookEventResult = "DO_NOT_HONOR_ADVICE"
 	ParsedWebhookEventResultFraudAdvice                 ParsedWebhookEventResult = "FRAUD_ADVICE"
 	ParsedWebhookEventResultIgnoredTtlExpiry            ParsedWebhookEventResult = "IGNORED_TTL_EXPIRY"
 	ParsedWebhookEventResultSuspectedFraud              ParsedWebhookEventResult = "SUSPECTED_FRAUD"
@@ -7732,18 +7734,20 @@ const (
 	ParsedWebhookEventResultInsufficientFundsPreload    ParsedWebhookEventResult = "INSUFFICIENT_FUNDS_PRELOAD"
 	ParsedWebhookEventResultInvalidTransaction          ParsedWebhookEventResult = "INVALID_TRANSACTION"
 	ParsedWebhookEventResultMerchantBlacklist           ParsedWebhookEventResult = "MERCHANT_BLACKLIST"
+	ParsedWebhookEventResultMerchantInvalidAdvice       ParsedWebhookEventResult = "MERCHANT_INVALID_ADVICE"
 	ParsedWebhookEventResultOriginalNotFound            ParsedWebhookEventResult = "ORIGINAL_NOT_FOUND"
 	ParsedWebhookEventResultPreviouslyCompleted         ParsedWebhookEventResult = "PREVIOUSLY_COMPLETED"
 	ParsedWebhookEventResultSingleUseRecharged          ParsedWebhookEventResult = "SINGLE_USE_RECHARGED"
 	ParsedWebhookEventResultSwitchInoperativeAdvice     ParsedWebhookEventResult = "SWITCH_INOPERATIVE_ADVICE"
 	ParsedWebhookEventResultUnauthorizedMerchant        ParsedWebhookEventResult = "UNAUTHORIZED_MERCHANT"
+	ParsedWebhookEventResultUnknownCarduser             ParsedWebhookEventResult = "UNKNOWN_CARDUSER"
 	ParsedWebhookEventResultUnknownHostTimeout          ParsedWebhookEventResult = "UNKNOWN_HOST_TIMEOUT"
 	ParsedWebhookEventResultUserTransactionLimit        ParsedWebhookEventResult = "USER_TRANSACTION_LIMIT"
 )
 
 func (r ParsedWebhookEventResult) IsKnown() bool {
 	switch r {
-	case ParsedWebhookEventResultApproved, ParsedWebhookEventResultDeclined, ParsedWebhookEventResultAccountPaused, ParsedWebhookEventResultAccountStateTransactionFail, ParsedWebhookEventResultBankConnectionError, ParsedWebhookEventResultBankNotVerified, ParsedWebhookEventResultCardClosed, ParsedWebhookEventResultCardPaused, ParsedWebhookEventResultFraudAdvice, ParsedWebhookEventResultIgnoredTtlExpiry, ParsedWebhookEventResultSuspectedFraud, ParsedWebhookEventResultInactiveAccount, ParsedWebhookEventResultIncorrectPin, ParsedWebhookEventResultInvalidCardDetails, ParsedWebhookEventResultInsufficientFunds, ParsedWebhookEventResultInsufficientFundsPreload, ParsedWebhookEventResultInvalidTransaction, ParsedWebhookEventResultMerchantBlacklist, ParsedWebhookEventResultOriginalNotFound, ParsedWebhookEventResultPreviouslyCompleted, ParsedWebhookEventResultSingleUseRecharged, ParsedWebhookEventResultSwitchInoperativeAdvice, ParsedWebhookEventResultUnauthorizedMerchant, ParsedWebhookEventResultUnknownHostTimeout, ParsedWebhookEventResultUserTransactionLimit:
+	case ParsedWebhookEventResultApproved, ParsedWebhookEventResultDeclined, ParsedWebhookEventResultAccountPaused, ParsedWebhookEventResultAccountStateReview, ParsedWebhookEventResultAccountStateTransactionFail, ParsedWebhookEventResultBankConnectionError, ParsedWebhookEventResultBankNotVerified, ParsedWebhookEventResultCardClosed, ParsedWebhookEventResultCardPaused, ParsedWebhookEventResultDoNotHonorAdvice, ParsedWebhookEventResultFraudAdvice, ParsedWebhookEventResultIgnoredTtlExpiry, ParsedWebhookEventResultSuspectedFraud, ParsedWebhookEventResultInactiveAccount, ParsedWebhookEventResultIncorrectPin, ParsedWebhookEventResultInvalidCardDetails, ParsedWebhookEventResultInsufficientFunds, ParsedWebhookEventResultInsufficientFundsPreload, ParsedWebhookEventResultInvalidTransaction, ParsedWebhookEventResultMerchantBlacklist, ParsedWebhookEventResultMerchantInvalidAdvice, ParsedWebhookEventResultOriginalNotFound, ParsedWebhookEventResultPreviouslyCompleted, ParsedWebhookEventResultSingleUseRecharged, ParsedWebhookEventResultSwitchInoperativeAdvice, ParsedWebhookEventResultUnauthorizedMerchant, ParsedWebhookEventResultUnknownCarduser, ParsedWebhookEventResultUnknownHostTimeout, ParsedWebhookEventResultUserTransactionLimit:
 		return true
 	}
 	return false
