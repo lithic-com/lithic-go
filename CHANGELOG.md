@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.123.0](https://github.com/lithic-com/lithic-go/compare/v0.122.0...v0.123.0) (2026-12-16)
+
+
+### Features
+
+* **api:** add ACH_ORIGINATION_SUBMITTED event type to payment and financial transaction events ([8db0326](https://github.com/lithic-com/lithic-go/commit/8db032683c68a0a74158db13b43a02c45a45cbfd))
+* **api:** add ATM_DEPOSIT_MISSING reason to dispute intake claims ([bf1c022](https://github.com/lithic-com/lithic-go/commit/bf1c022be9d37799e96c6e07fd315cb838d15606))
+* **api:** add card type, card program family, and amount certainty attributes to auth rules ([dfe14d1](https://github.com/lithic-com/lithic-go/commit/dfe14d1d91d376f3a5afb4797ffb4e1a0e9608bb))
+* **api:** add card_tags filter to list auth rules endpoint ([2730c46](https://github.com/lithic-com/lithic-go/commit/2730c46e3b5a2c3f6e6a1d0e18d464ea7d67b49f))
+* **api:** add currency field to statement, loan tape, and installment plan responses ([3851437](https://github.com/lithic-com/lithic-go/commit/38514379386f455e45c662197f3abdc3174a0808))
+* **api:** add external interest earned event types to management operations ([d44ce2c](https://github.com/lithic-com/lithic-go/commit/d44ce2c4ebb520e5817714d6fe493993eb481b42))
+* **api:** add FINAL_CHARGEBACK stage to dispute financial events for American Express disputes ([ef1ba1d](https://github.com/lithic-com/lithic-go/commit/ef1ba1d4da1908cb8c49a720e8716f5b82a1f9c6))
+* **api:** add new decline result values to transaction and transaction event result ([b031ef8](https://github.com/lithic-com/lithic-go/commit/b031ef81acdd4257945e7e616e0412058790c5c0))
+* **api:** Remove deprecated verification_address from the account spec ([24cbf4f](https://github.com/lithic-com/lithic-go/commit/24cbf4f73aeee6b75f65ad0ab9c0eb0bbc37ef22))
+
+
+### Bug Fixes
+
+* **api:** remove AVG and STDEV transaction amount attributes from auth rule conditions ([65ed661](https://github.com/lithic-com/lithic-go/commit/65ed661822841841c661091bfb70a5ab16603426))
+
+
+### Documentation
+
+* **api:** clarify transaction event detailed_results include the ASA failure on fallback declines ([86e5206](https://github.com/lithic-com/lithic-go/commit/86e52065e2a48222d58deb5289f9b0093d3e6246))
+
 ## [0.122.0](https://github.com/lithic-com/lithic-go/compare/v0.121.0...v0.122.0) (2026-12-03)
 
 
