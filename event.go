@@ -54,7 +54,7 @@ func (r *EventService) Get(ctx context.Context, eventToken string, opts ...optio
 	return res, err
 }
 
-// List all events.
+// List all events. Events older than 90 days are not returned.
 func (r *EventService) List(ctx context.Context, query EventListParams, opts ...option.RequestOption) (res *pagination.CursorPage[Event], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -72,7 +72,7 @@ func (r *EventService) List(ctx context.Context, query EventListParams, opts ...
 	return res, nil
 }
 
-// List all events.
+// List all events. Events older than 90 days are not returned.
 func (r *EventService) ListAutoPaging(ctx context.Context, query EventListParams, opts ...option.RequestOption) *pagination.CursorPageAutoPager[Event] {
 	return pagination.NewCursorPageAutoPager(r.List(ctx, query, opts...))
 }
