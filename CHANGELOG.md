@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.124.0](https://github.com/lithic-com/lithic-go/compare/v0.123.0...v0.124.0) (2026-12-18)
+
+
+### Features
+
+* **api:** add ACH_ORIGINATION_SUBMITTED event type to payment simulate action ([b5dd62b](https://github.com/lithic-com/lithic-go/commit/b5dd62b3e361cab1f2fb51891d68e18bbac0f8ce))
+* **api:** increase maximum page_size to 250 for event and event subscription list endpoints ([78ecfbb](https://github.com/lithic-com/lithic-go/commit/78ecfbb6c3aec05f0fb3fa793c7c3db45f5a4c2f))
+
+
+### Documentation
+
+* **api:** document 409 conflict responses for external payment create, release, and cancel ([eb68c85](https://github.com/lithic-com/lithic-go/commit/eb68c850b5204a7040402c0052c4a87252ce4e43))
+
 ## [0.123.0](https://github.com/lithic-com/lithic-go/compare/v0.122.0...v0.123.0) (2026-12-16)
 
 
