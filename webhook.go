@@ -5481,6 +5481,8 @@ type ParsedWebhookEvent struct {
 	ExpYear string `json:"exp_year"`
 	// Expected release date for the transaction
 	ExpectedReleaseDate time.Time `json:"expected_release_date" api:"nullable" format:"date"`
+	// Date the funds are expected to be transferred. YYYY-MM-DD format.
+	ExpectedValueDate time.Time `json:"expected_value_date" format:"date"`
 	// External bank account token
 	ExternalBankAccountToken string `json:"external_bank_account_token" api:"nullable" format:"uuid"`
 	// A user provided id that can be used to link an account holder with an external
@@ -5539,6 +5541,9 @@ type ParsedWebhookEvent struct {
 	LegalBusinessName string `json:"legal_business_name"`
 	// This field can have the runtime type of [DisputeV2LiabilityAllocation].
 	LiabilityAllocation interface{} `json:"liability_allocation"`
+	// Date the network total is reported on in the Settlement Summary and Details.
+	// YYYY-MM-DD format.
+	LithicReportDate time.Time `json:"lithic_report_date" format:"date"`
 	// This field can have the runtime type of [CardAuthorizationMerchant],
 	// [TransactionMerchant], [ThreeDSAuthenticationMerchant], [shared.Merchant].
 	Merchant interface{} `json:"merchant"`
@@ -5587,6 +5592,9 @@ type ParsedWebhookEvent struct {
 	NetworkFiledDate time.Time `json:"network_filed_date" api:"nullable" format:"date-time"`
 	// Network reason code used to file the dispute.
 	NetworkReasonCode string `json:"network_reason_code" api:"nullable"`
+	// Date the network uses for activity during authorization and in reporting.
+	// YYYY-MM-DD format.
+	NetworkReportDate time.Time `json:"network_report_date" format:"date"`
 	// Network-provided score assessing risk level associated with a given
 	// authorization. Scores are on a range of 0-999, with 0 representing the lowest
 	// risk and 999 representing the highest risk. For Visa transactions, where the raw
@@ -5981,6 +5989,7 @@ type parsedWebhookEventJSON struct {
 	ExpMonth                           apijson.Field
 	ExpYear                            apijson.Field
 	ExpectedReleaseDate                apijson.Field
+	ExpectedValueDate                  apijson.Field
 	ExternalBankAccountToken           apijson.Field
 	ExternalID                         apijson.Field
 	ExternalResource                   apijson.Field
@@ -6004,6 +6013,7 @@ type parsedWebhookEventJSON struct {
 	LatestChallenge                    apijson.Field
 	LegalBusinessName                  apijson.Field
 	LiabilityAllocation                apijson.Field
+	LithicReportDate                   apijson.Field
 	Merchant                           apijson.Field
 	MerchantAmount                     apijson.Field
 	MerchantAuthorizationAmount        apijson.Field
@@ -6020,6 +6030,7 @@ type parsedWebhookEventJSON struct {
 	NetworkClaimIDs                    apijson.Field
 	NetworkFiledDate                   apijson.Field
 	NetworkReasonCode                  apijson.Field
+	NetworkReportDate                  apijson.Field
 	NetworkRiskScore                   apijson.Field
 	NetworkSettlementSummary           apijson.Field
 	NetworkSpecificData                apijson.Field

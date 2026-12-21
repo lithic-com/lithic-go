@@ -38,6 +38,8 @@ type NetworkTotal struct {
 	Created time.Time `json:"created" api:"required" format:"date-time"`
 	// 3-character alphabetic ISO 4217 code.
 	Currency string `json:"currency" api:"required"`
+	// Date the funds are expected to be transferred. YYYY-MM-DD format.
+	ExpectedValueDate time.Time `json:"expected_value_date" api:"required" format:"date"`
 	// The institution that activity occurred on. For Mastercard: ICA (Interbank Card
 	// Association). For Maestro: institution ID. For Visa: lowest level SRE
 	// (Settlement Reporting Entity).
@@ -45,10 +47,18 @@ type NetworkTotal struct {
 	// Indicates that all settlement records related to this Network Total are
 	// available in the details endpoint.
 	IsComplete bool `json:"is_complete" api:"required"`
-	// Card network where the transaction took place. ALLPOINT, AMEX, VISA, MASTERCARD,
-	// MAESTRO, or INTERLINK.
+	// Date the network total is reported on in the Settlement Summary and Details.
+	// YYYY-MM-DD format.
+	LithicReportDate time.Time `json:"lithic_report_date" api:"required" format:"date"`
+	// Card network where the transaction took place.
 	Network NetworkTotalNetwork `json:"network" api:"required"`
-	// Date that the network total record applies to. YYYY-MM-DD format.
+	// Date the network uses for activity during authorization and in reporting.
+	// YYYY-MM-DD format.
+	NetworkReportDate time.Time `json:"network_report_date" api:"required" format:"date"`
+	// Deprecated: Use `network_report_date`. Date that the network total record
+	// applies to. YYYY-MM-DD format.
+	//
+	// Deprecated: deprecated
 	ReportDate time.Time `json:"report_date" api:"required" format:"date"`
 	// The institution responsible for settlement. For Mastercard: same as
 	// `institution_id`. For Maestro: billing ICA. For Visa: Funds Transfer SRE
@@ -69,9 +79,12 @@ type networkTotalJSON struct {
 	Amounts                 apijson.Field
 	Created                 apijson.Field
 	Currency                apijson.Field
+	ExpectedValueDate       apijson.Field
 	InstitutionID           apijson.Field
 	IsComplete              apijson.Field
+	LithicReportDate        apijson.Field
 	Network                 apijson.Field
+	NetworkReportDate       apijson.Field
 	ReportDate              apijson.Field
 	SettlementInstitutionID apijson.Field
 	SettlementService       apijson.Field
@@ -121,8 +134,7 @@ func (r networkTotalAmountsJSON) RawJSON() string {
 	return r.raw
 }
 
-// Card network where the transaction took place. ALLPOINT, AMEX, VISA, MASTERCARD,
-// MAESTRO, or INTERLINK.
+// Card network where the transaction took place.
 type NetworkTotalNetwork string
 
 const (
@@ -132,11 +144,13 @@ const (
 	NetworkTotalNetworkMastercard NetworkTotalNetwork = "MASTERCARD"
 	NetworkTotalNetworkMaestro    NetworkTotalNetwork = "MAESTRO"
 	NetworkTotalNetworkInterlink  NetworkTotalNetwork = "INTERLINK"
+	NetworkTotalNetworkMoneypass  NetworkTotalNetwork = "MONEYPASS"
+	NetworkTotalNetworkNyce       NetworkTotalNetwork = "NYCE"
 )
 
 func (r NetworkTotalNetwork) IsKnown() bool {
 	switch r {
-	case NetworkTotalNetworkAllpoint, NetworkTotalNetworkAmex, NetworkTotalNetworkVisa, NetworkTotalNetworkMastercard, NetworkTotalNetworkMaestro, NetworkTotalNetworkInterlink:
+	case NetworkTotalNetworkAllpoint, NetworkTotalNetworkAmex, NetworkTotalNetworkVisa, NetworkTotalNetworkMastercard, NetworkTotalNetworkMaestro, NetworkTotalNetworkInterlink, NetworkTotalNetworkMoneypass, NetworkTotalNetworkNyce:
 		return true
 	}
 	return false
