@@ -129,6 +129,16 @@ func (r *CardService) ConvertPhysical(ctx context.Context, cardToken string, bod
 	return res, err
 }
 
+// Create a card and return it including the full PAN, and optionally the CVV.
+// Accepts the same parameters as Create card, except `bulk_order_token`, which is
+// not supported. Requires PCI access on your program.
+func (r *CardService) NewWithPan(ctx context.Context, params CardNewWithPanParams, opts ...option.RequestOption) (res *Card, err error) {
+	opts = slices.Concat(r.Options, opts)
+	path := "v1/cards/with_pan"
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
+	return res, err
+}
+
 // **Deprecated.** Use the modern embedded card flow instead: create a session with
 // `POST /v1/cards/{card_token}/embed` and render it via `GET /v1/embed`.
 //
@@ -356,10 +366,25 @@ func (r *CardService) GetSpendLimits(ctx context.Context, cardToken string, opts
 	return res, err
 }
 
+// Get a card including the full PAN, and optionally the CVV. Requires PCI access
+// on your program.
+func (r *CardService) GetWithPan(ctx context.Context, cardToken string, query CardGetWithPanParams, opts ...option.RequestOption) (res *Card, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if cardToken == "" {
+		err = errors.New("missing required card_token parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("v1/cards/%s/with_pan", cardToken)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
+	return res, err
+}
+
 // Get card configuration such as spend limit and state. Customers must be PCI
 // compliant to use this endpoint. Please contact
-// [support.lithic.com](https://support.lithic.com/) for questions. _Note: this is
-// a `POST` endpoint because it is more secure to send sensitive data in a request
+// [support.lithic.com](https://support.lithic.com/) for questions. Scoped API keys
+// do not receive `pan` or `cvv` from this endpoint. Use
+// `GET /v1/cards/{card_token}/with_pan` to retrieve the CVV. _Note: this is a
+// `POST` endpoint because it is more secure to send sensitive data in a request
 // body than in a URL._
 func (r *CardService) SearchByPan(ctx context.Context, body CardSearchByPanParams, opts ...option.RequestOption) (res *Card, err error) {
 	opts = slices.Concat(r.Options, opts)
@@ -1793,6 +1818,329 @@ func (r CardConvertPhysicalParamsShippingMethod) IsKnown() bool {
 	return false
 }
 
+type CardNewWithPanParams struct {
+	// Card types:
+	//
+	//   - `VIRTUAL` - Card will authorize at any merchant and can be added to a digital
+	//     wallet like Apple Pay or Google Pay (if the card program is digital
+	//     wallet-enabled).
+	//   - `PHYSICAL` - Manufactured and sent to the cardholder. We offer white label
+	//     branding, credit, ATM, PIN debit, chip/EMV, NFC and magstripe functionality.
+	//     Reach out at [lithic.com/contact](https://lithic.com/contact) for more
+	//     information.
+	//   - `SINGLE_USE` - Card is closed upon first successful authorization.
+	//   - `MERCHANT_LOCKED` - Card is locked to the first merchant that successfully
+	//     authorizes the card.
+	//   - `UNLOCKED` - _[Deprecated]_ Similar behavior to VIRTUAL cards, please use
+	//     VIRTUAL instead.
+	//   - `DIGITAL_WALLET` - _[Deprecated]_ Similar behavior to VIRTUAL cards, please
+	//     use VIRTUAL instead.
+	Type param.Field[CardNewWithPanParamsType] `json:"type" api:"required"`
+	// Additional data to include in the response. Pass `cvv` to also return the card's
+	// CVV.
+	Include param.Field[[]CardNewWithPanParamsInclude] `query:"include"`
+	// Globally unique identifier for the account that the card will be associated
+	// with. Required for programs enrolling users using the
+	// [/account_holders endpoint](https://docs.lithic.com/docs/account-holders-kyc).
+	// See [Managing Your Program](doc:managing-your-program) for more information.
+	AccountToken param.Field[string] `json:"account_token" format:"uuid"`
+	// Globally unique identifier for an existing bulk order to associate this card
+	// with. When specified, the card will be added to the bulk order for batch
+	// shipment. Only applicable to cards of type PHYSICAL
+	BulkOrderToken param.Field[string] `json:"bulk_order_token" format:"uuid"`
+	// For card programs with more than one BIN range. This must be configured with
+	// Lithic before use. Identifies the card program/BIN range under which to create
+	// the card. If omitted, will utilize the program's default `card_program_token`.
+	// In Sandbox, use 00000000-0000-0000-1000-000000000000 and
+	// 00000000-0000-0000-2000-000000000000 to test creating cards on specific card
+	// programs.
+	CardProgramToken param.Field[string]              `json:"card_program_token" format:"uuid"`
+	Carrier          param.Field[shared.CarrierParam] `json:"carrier"`
+	// Specifies the digital card art to be displayed in the user’s digital wallet
+	// after tokenization. This artwork must be approved by Mastercard and configured
+	// by Lithic to use. See
+	// [Flexible Card Art Guide](https://docs.lithic.com/docs/about-digital-wallets#flexible-card-art).
+	DigitalCardArtToken param.Field[string] `json:"digital_card_art_token" format:"uuid"`
+	// Two digit (MM) expiry month. If neither `exp_month` nor `exp_year` is provided,
+	// an expiration date five years in the future will be generated. Five years is the
+	// maximum expiration date. Cards expire at the end of this month in UTC. A card
+	// with expiry month 01 can be used through 23:59:59 UTC on January 31 and is
+	// declined from 00:00:00 UTC on February 1.
+	ExpMonth param.Field[string] `json:"exp_month"`
+	// Four digit (yyyy) expiry year. If neither `exp_month` nor `exp_year` is
+	// provided, an expiration date five years in the future will be generated. Five
+	// years is the maximum expiration date.
+	ExpYear param.Field[string] `json:"exp_year"`
+	// Friendly name to identify the card.
+	Memo param.Field[string] `json:"memo"`
+	// Encrypted PIN block (in base64). Applies to cards of type `PHYSICAL` and
+	// `VIRTUAL`. See
+	// [Encrypted PIN Block](https://docs.lithic.com/docs/cards#encrypted-pin-block).
+	Pin param.Field[string] `json:"pin"`
+	// Only applicable to cards of type `PHYSICAL`. This must be configured with Lithic
+	// before use. Specifies the configuration (i.e., physical card art) that the card
+	// should be manufactured with.
+	ProductID param.Field[string] `json:"product_id"`
+	// Restricted field limited to select use cases. Lithic will reach out directly if
+	// this field should be used. Globally unique identifier for the replacement card's
+	// account. If this field is specified, `replacement_for` must also be specified.
+	// If `replacement_for` is specified and this field is omitted, the replacement
+	// card's account will be inferred from the card being replaced.
+	ReplacementAccountToken param.Field[string] `json:"replacement_account_token" format:"uuid"`
+	// Additional context or information related to the card that this card will
+	// replace.
+	ReplacementComment param.Field[string] `json:"replacement_comment"`
+	// Globally unique identifier for the card that this card will replace. If the card
+	// type is `PHYSICAL` it will be replaced by a `PHYSICAL` card. If the card type is
+	// `VIRTUAL` it will be replaced by a `VIRTUAL` card.
+	ReplacementFor param.Field[string] `json:"replacement_for" format:"uuid"`
+	// Card state substatus values for the card that this card will replace:
+	//
+	//   - `LOST` - The physical card is no longer in the cardholder's possession due to
+	//     being lost or never received by the cardholder.
+	//   - `COMPROMISED` - Card information has been exposed, potentially leading to
+	//     unauthorized access. This may involve physical card theft, cloning, or online
+	//     data breaches.
+	//   - `DAMAGED` - The physical card is not functioning properly, such as having chip
+	//     failures or a demagnetized magnetic stripe.
+	//   - `END_USER_REQUEST` - The cardholder requested the closure of the card for
+	//     reasons unrelated to fraud or damage, such as switching to a different product
+	//     or closing the account.
+	//   - `ISSUER_REQUEST` - The issuer closed the card for reasons unrelated to fraud
+	//     or damage, such as account inactivity, product or policy changes, or
+	//     technology upgrades.
+	//   - `NOT_ACTIVE` - The card hasn’t had any transaction activity for a specified
+	//     period, applicable to statuses like `PAUSED` or `CLOSED`.
+	//   - `SUSPICIOUS_ACTIVITY` - The card has one or more suspicious transactions or
+	//     activities that require review. This can involve prompting the cardholder to
+	//     confirm legitimate use or report confirmed fraud.
+	//   - `INTERNAL_REVIEW` - The card is temporarily paused pending further internal
+	//     review.
+	//   - `EXPIRED` - The card has expired and has been closed without being reissued.
+	//   - `UNDELIVERABLE` - The card cannot be delivered to the cardholder and has been
+	//     returned.
+	//   - `OTHER` - The reason for the status does not fall into any of the above
+	//     categories. A comment should be provided to specify the reason.
+	ReplacementSubstatus param.Field[CardNewWithPanParamsReplacementSubstatus] `json:"replacement_substatus"`
+	ShippingAddress      param.Field[shared.ShippingAddressParam]              `json:"shipping_address"`
+	// Shipping method for the card. Only applies to cards of type PHYSICAL. Use of
+	// options besides `STANDARD` require additional permissions.
+	//
+	//   - `STANDARD` - USPS regular mail or similar international option, with no
+	//     tracking
+	//   - `STANDARD_WITH_TRACKING` - USPS regular mail or similar international option,
+	//     with tracking
+	//   - `PRIORITY` - USPS Priority, 1-3 day shipping, with tracking
+	//   - `EXPRESS` - FedEx or UPS depending on card manufacturer, Express, 3-day
+	//     shipping, with tracking
+	//   - `2_DAY` - FedEx or UPS depending on card manufacturer, 2-day shipping, with
+	//     tracking
+	//   - `EXPEDITED` - FedEx or UPS depending on card manufacturer, Standard Overnight
+	//     or similar international option, with tracking
+	//   - `BULK` - Card will be shipped as part of a bulk fulfillment order. The
+	//     shipping method and timeline are inherited from the parent bulk order.
+	ShippingMethod param.Field[CardNewWithPanParamsShippingMethod] `json:"shipping_method"`
+	// Amount (in cents) to limit approved authorizations (e.g. 100000 would be a
+	// $1,000 limit). Transaction requests above the spend limit will be declined. Note
+	// that a spend limit of 0 is effectively no limit, and should only be used to
+	// reset or remove a prior limit. Only a limit of 1 or above will result in
+	// declined transactions due to checks against the card limit.
+	SpendLimit param.Field[int64] `json:"spend_limit"`
+	// Spend limit duration values:
+	//
+	//   - `ANNUALLY` - Card will authorize transactions up to spend limit for the
+	//     trailing year.
+	//   - `FOREVER` - Card will authorize only up to spend limit for the entire lifetime
+	//     of the card.
+	//   - `MONTHLY` - Card will authorize transactions up to spend limit for the
+	//     trailing month. To support recurring monthly payments, which can occur on
+	//     different day every month, the time window we consider for monthly velocity
+	//     starts 6 days after the current calendar date one month prior.
+	//   - `TRANSACTION` - Card will authorize multiple transactions if each individual
+	//     transaction is under the spend limit.
+	SpendLimitDuration param.Field[SpendLimitDuration] `json:"spend_limit_duration"`
+	// Card state values:
+	//
+	//   - `OPEN` - Card will approve authorizations (if they match card and account
+	//     parameters).
+	//   - `PAUSED` - Card will decline authorizations, but can be resumed at a later
+	//     time.
+	State param.Field[CardNewWithPanParamsState] `json:"state"`
+	// Key-value pairs to tag the card with. A replacement card does not inherit tags
+	// from the card it replaces. A card can have at most 50 tags, with keys up to 40
+	// characters and values up to 500 characters
+	Tags param.Field[map[string]string] `json:"tags"`
+}
+
+func (r CardNewWithPanParams) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// URLQuery serializes [CardNewWithPanParams]'s query parameters as `url.Values`.
+func (r CardNewWithPanParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
+}
+
+// Card types:
+//
+//   - `VIRTUAL` - Card will authorize at any merchant and can be added to a digital
+//     wallet like Apple Pay or Google Pay (if the card program is digital
+//     wallet-enabled).
+//   - `PHYSICAL` - Manufactured and sent to the cardholder. We offer white label
+//     branding, credit, ATM, PIN debit, chip/EMV, NFC and magstripe functionality.
+//     Reach out at [lithic.com/contact](https://lithic.com/contact) for more
+//     information.
+//   - `SINGLE_USE` - Card is closed upon first successful authorization.
+//   - `MERCHANT_LOCKED` - Card is locked to the first merchant that successfully
+//     authorizes the card.
+//   - `UNLOCKED` - _[Deprecated]_ Similar behavior to VIRTUAL cards, please use
+//     VIRTUAL instead.
+//   - `DIGITAL_WALLET` - _[Deprecated]_ Similar behavior to VIRTUAL cards, please
+//     use VIRTUAL instead.
+type CardNewWithPanParamsType string
+
+const (
+	CardNewWithPanParamsTypeMerchantLocked CardNewWithPanParamsType = "MERCHANT_LOCKED"
+	CardNewWithPanParamsTypePhysical       CardNewWithPanParamsType = "PHYSICAL"
+	CardNewWithPanParamsTypeSingleUse      CardNewWithPanParamsType = "SINGLE_USE"
+	CardNewWithPanParamsTypeVirtual        CardNewWithPanParamsType = "VIRTUAL"
+	CardNewWithPanParamsTypeUnlocked       CardNewWithPanParamsType = "UNLOCKED"
+	CardNewWithPanParamsTypeDigitalWallet  CardNewWithPanParamsType = "DIGITAL_WALLET"
+)
+
+func (r CardNewWithPanParamsType) IsKnown() bool {
+	switch r {
+	case CardNewWithPanParamsTypeMerchantLocked, CardNewWithPanParamsTypePhysical, CardNewWithPanParamsTypeSingleUse, CardNewWithPanParamsTypeVirtual, CardNewWithPanParamsTypeUnlocked, CardNewWithPanParamsTypeDigitalWallet:
+		return true
+	}
+	return false
+}
+
+type CardNewWithPanParamsInclude string
+
+const (
+	CardNewWithPanParamsIncludeCvv CardNewWithPanParamsInclude = "cvv"
+)
+
+func (r CardNewWithPanParamsInclude) IsKnown() bool {
+	switch r {
+	case CardNewWithPanParamsIncludeCvv:
+		return true
+	}
+	return false
+}
+
+// Card state substatus values for the card that this card will replace:
+//
+//   - `LOST` - The physical card is no longer in the cardholder's possession due to
+//     being lost or never received by the cardholder.
+//   - `COMPROMISED` - Card information has been exposed, potentially leading to
+//     unauthorized access. This may involve physical card theft, cloning, or online
+//     data breaches.
+//   - `DAMAGED` - The physical card is not functioning properly, such as having chip
+//     failures or a demagnetized magnetic stripe.
+//   - `END_USER_REQUEST` - The cardholder requested the closure of the card for
+//     reasons unrelated to fraud or damage, such as switching to a different product
+//     or closing the account.
+//   - `ISSUER_REQUEST` - The issuer closed the card for reasons unrelated to fraud
+//     or damage, such as account inactivity, product or policy changes, or
+//     technology upgrades.
+//   - `NOT_ACTIVE` - The card hasn’t had any transaction activity for a specified
+//     period, applicable to statuses like `PAUSED` or `CLOSED`.
+//   - `SUSPICIOUS_ACTIVITY` - The card has one or more suspicious transactions or
+//     activities that require review. This can involve prompting the cardholder to
+//     confirm legitimate use or report confirmed fraud.
+//   - `INTERNAL_REVIEW` - The card is temporarily paused pending further internal
+//     review.
+//   - `EXPIRED` - The card has expired and has been closed without being reissued.
+//   - `UNDELIVERABLE` - The card cannot be delivered to the cardholder and has been
+//     returned.
+//   - `OTHER` - The reason for the status does not fall into any of the above
+//     categories. A comment should be provided to specify the reason.
+type CardNewWithPanParamsReplacementSubstatus string
+
+const (
+	CardNewWithPanParamsReplacementSubstatusLost               CardNewWithPanParamsReplacementSubstatus = "LOST"
+	CardNewWithPanParamsReplacementSubstatusCompromised        CardNewWithPanParamsReplacementSubstatus = "COMPROMISED"
+	CardNewWithPanParamsReplacementSubstatusDamaged            CardNewWithPanParamsReplacementSubstatus = "DAMAGED"
+	CardNewWithPanParamsReplacementSubstatusEndUserRequest     CardNewWithPanParamsReplacementSubstatus = "END_USER_REQUEST"
+	CardNewWithPanParamsReplacementSubstatusIssuerRequest      CardNewWithPanParamsReplacementSubstatus = "ISSUER_REQUEST"
+	CardNewWithPanParamsReplacementSubstatusNotActive          CardNewWithPanParamsReplacementSubstatus = "NOT_ACTIVE"
+	CardNewWithPanParamsReplacementSubstatusSuspiciousActivity CardNewWithPanParamsReplacementSubstatus = "SUSPICIOUS_ACTIVITY"
+	CardNewWithPanParamsReplacementSubstatusInternalReview     CardNewWithPanParamsReplacementSubstatus = "INTERNAL_REVIEW"
+	CardNewWithPanParamsReplacementSubstatusExpired            CardNewWithPanParamsReplacementSubstatus = "EXPIRED"
+	CardNewWithPanParamsReplacementSubstatusUndeliverable      CardNewWithPanParamsReplacementSubstatus = "UNDELIVERABLE"
+	CardNewWithPanParamsReplacementSubstatusOther              CardNewWithPanParamsReplacementSubstatus = "OTHER"
+)
+
+func (r CardNewWithPanParamsReplacementSubstatus) IsKnown() bool {
+	switch r {
+	case CardNewWithPanParamsReplacementSubstatusLost, CardNewWithPanParamsReplacementSubstatusCompromised, CardNewWithPanParamsReplacementSubstatusDamaged, CardNewWithPanParamsReplacementSubstatusEndUserRequest, CardNewWithPanParamsReplacementSubstatusIssuerRequest, CardNewWithPanParamsReplacementSubstatusNotActive, CardNewWithPanParamsReplacementSubstatusSuspiciousActivity, CardNewWithPanParamsReplacementSubstatusInternalReview, CardNewWithPanParamsReplacementSubstatusExpired, CardNewWithPanParamsReplacementSubstatusUndeliverable, CardNewWithPanParamsReplacementSubstatusOther:
+		return true
+	}
+	return false
+}
+
+// Shipping method for the card. Only applies to cards of type PHYSICAL. Use of
+// options besides `STANDARD` require additional permissions.
+//
+//   - `STANDARD` - USPS regular mail or similar international option, with no
+//     tracking
+//   - `STANDARD_WITH_TRACKING` - USPS regular mail or similar international option,
+//     with tracking
+//   - `PRIORITY` - USPS Priority, 1-3 day shipping, with tracking
+//   - `EXPRESS` - FedEx or UPS depending on card manufacturer, Express, 3-day
+//     shipping, with tracking
+//   - `2_DAY` - FedEx or UPS depending on card manufacturer, 2-day shipping, with
+//     tracking
+//   - `EXPEDITED` - FedEx or UPS depending on card manufacturer, Standard Overnight
+//     or similar international option, with tracking
+//   - `BULK` - Card will be shipped as part of a bulk fulfillment order. The
+//     shipping method and timeline are inherited from the parent bulk order.
+type CardNewWithPanParamsShippingMethod string
+
+const (
+	CardNewWithPanParamsShippingMethod2Day                 CardNewWithPanParamsShippingMethod = "2_DAY"
+	CardNewWithPanParamsShippingMethodBulk                 CardNewWithPanParamsShippingMethod = "BULK"
+	CardNewWithPanParamsShippingMethodExpedited            CardNewWithPanParamsShippingMethod = "EXPEDITED"
+	CardNewWithPanParamsShippingMethodExpress              CardNewWithPanParamsShippingMethod = "EXPRESS"
+	CardNewWithPanParamsShippingMethodPriority             CardNewWithPanParamsShippingMethod = "PRIORITY"
+	CardNewWithPanParamsShippingMethodStandard             CardNewWithPanParamsShippingMethod = "STANDARD"
+	CardNewWithPanParamsShippingMethodStandardWithTracking CardNewWithPanParamsShippingMethod = "STANDARD_WITH_TRACKING"
+)
+
+func (r CardNewWithPanParamsShippingMethod) IsKnown() bool {
+	switch r {
+	case CardNewWithPanParamsShippingMethod2Day, CardNewWithPanParamsShippingMethodBulk, CardNewWithPanParamsShippingMethodExpedited, CardNewWithPanParamsShippingMethodExpress, CardNewWithPanParamsShippingMethodPriority, CardNewWithPanParamsShippingMethodStandard, CardNewWithPanParamsShippingMethodStandardWithTracking:
+		return true
+	}
+	return false
+}
+
+// Card state values:
+//
+//   - `OPEN` - Card will approve authorizations (if they match card and account
+//     parameters).
+//   - `PAUSED` - Card will decline authorizations, but can be resumed at a later
+//     time.
+type CardNewWithPanParamsState string
+
+const (
+	CardNewWithPanParamsStateOpen   CardNewWithPanParamsState = "OPEN"
+	CardNewWithPanParamsStatePaused CardNewWithPanParamsState = "PAUSED"
+)
+
+func (r CardNewWithPanParamsState) IsKnown() bool {
+	switch r {
+	case CardNewWithPanParamsStateOpen, CardNewWithPanParamsStatePaused:
+		return true
+	}
+	return false
+}
+
 type CardEmbedParams struct {
 	// A base64 encoded JSON string of an EmbedRequest to specify which card to load.
 	EmbedRequest param.Field[string] `query:"embed_request" api:"required"`
@@ -2061,6 +2409,34 @@ const (
 func (r CardRenewParamsShippingMethod) IsKnown() bool {
 	switch r {
 	case CardRenewParamsShippingMethod2Day, CardRenewParamsShippingMethodBulk, CardRenewParamsShippingMethodExpedited, CardRenewParamsShippingMethodExpress, CardRenewParamsShippingMethodPriority, CardRenewParamsShippingMethodStandard, CardRenewParamsShippingMethodStandardWithTracking:
+		return true
+	}
+	return false
+}
+
+type CardGetWithPanParams struct {
+	// Additional data to include in the response. Pass `cvv` to also return the card's
+	// CVV.
+	Include param.Field[[]CardGetWithPanParamsInclude] `query:"include"`
+}
+
+// URLQuery serializes [CardGetWithPanParams]'s query parameters as `url.Values`.
+func (r CardGetWithPanParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
+}
+
+type CardGetWithPanParamsInclude string
+
+const (
+	CardGetWithPanParamsIncludeCvv CardGetWithPanParamsInclude = "cvv"
+)
+
+func (r CardGetWithPanParamsInclude) IsKnown() bool {
+	switch r {
+	case CardGetWithPanParamsIncludeCvv:
 		return true
 	}
 	return false

@@ -213,6 +213,67 @@ func TestCardConvertPhysicalWithOptionalParams(t *testing.T) {
 	}
 }
 
+func TestCardNewWithPanWithOptionalParams(t *testing.T) {
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := lithic.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("My Lithic API Key"),
+	)
+	_, err := client.Cards.NewWithPan(context.TODO(), lithic.CardNewWithPanParams{
+		Type:             lithic.F(lithic.CardNewWithPanParamsTypeMerchantLocked),
+		Include:          lithic.F([]lithic.CardNewWithPanParamsInclude{lithic.CardNewWithPanParamsIncludeCvv}),
+		AccountToken:     lithic.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+		BulkOrderToken:   lithic.F("5e9483eb-8103-4e16-9794-2106111b2eca"),
+		CardProgramToken: lithic.F("5e9483eb-8103-4e16-9794-2106111b2eca"),
+		Carrier: lithic.F(shared.CarrierParam{
+			QrCodeURL: lithic.F("qr_code_url"),
+		}),
+		DigitalCardArtToken:     lithic.F("5e9483eb-8103-4e16-9794-2106111b2eca"),
+		ExpMonth:                lithic.F("06"),
+		ExpYear:                 lithic.F("2027"),
+		Memo:                    lithic.F("New Card"),
+		Pin:                     lithic.F("pin"),
+		ProductID:               lithic.F("1"),
+		ReplacementAccountToken: lithic.F("5e9483eb-8103-4e16-9794-2106111b2eca"),
+		ReplacementComment:      lithic.F("replacement_comment"),
+		ReplacementFor:          lithic.F("5e9483eb-8103-4e16-9794-2106111b2eca"),
+		ReplacementSubstatus:    lithic.F(lithic.CardNewWithPanParamsReplacementSubstatusLost),
+		ShippingAddress: lithic.F(shared.ShippingAddressParam{
+			Address1:    lithic.F("5 Broad Street"),
+			City:        lithic.F("NEW YORK"),
+			Country:     lithic.F("USA"),
+			FirstName:   lithic.F("Michael"),
+			LastName:    lithic.F("Bluth"),
+			PostalCode:  lithic.F("10001-1809"),
+			State:       lithic.F("NY"),
+			Address2:    lithic.F("Unit 25A"),
+			Email:       lithic.F("johnny@appleseed.com"),
+			Line2Text:   lithic.F("The Bluth Company"),
+			PhoneNumber: lithic.F("+15555555555"),
+		}),
+		ShippingMethod:     lithic.F(lithic.CardNewWithPanParamsShippingMethod2Day),
+		SpendLimit:         lithic.F(int64(0)),
+		SpendLimitDuration: lithic.F(lithic.SpendLimitDurationAnnually),
+		State:              lithic.F(lithic.CardNewWithPanParamsStateOpen),
+		Tags: lithic.F(map[string]string{
+			"risk-level": "high",
+		}),
+	})
+	if err != nil {
+		var apierr *lithic.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
 func TestCardEmbed(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
@@ -507,6 +568,34 @@ func TestCardGetSpendLimits(t *testing.T) {
 		option.WithAPIKey("My Lithic API Key"),
 	)
 	_, err := client.Cards.GetSpendLimits(context.TODO(), "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+	if err != nil {
+		var apierr *lithic.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
+func TestCardGetWithPanWithOptionalParams(t *testing.T) {
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := lithic.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("My Lithic API Key"),
+	)
+	_, err := client.Cards.GetWithPan(
+		context.TODO(),
+		"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+		lithic.CardGetWithPanParams{
+			Include: lithic.F([]lithic.CardGetWithPanParamsInclude{lithic.CardGetWithPanParamsIncludeCvv}),
+		},
+	)
 	if err != nil {
 		var apierr *lithic.Error
 		if errors.As(err, &apierr) {
