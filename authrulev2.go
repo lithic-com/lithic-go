@@ -2671,7 +2671,8 @@ func (r CardTransactionUpdateActionCreateCaseActionParam) implementsCardTransact
 
 type Conditional3DSActionParameters struct {
 	// The action to take if the conditions are met.
-	Action     Conditional3DSActionParametersAction      `json:"action" api:"required"`
+	Action Conditional3DSActionParametersAction `json:"action" api:"required"`
+	// Conditions that must all match for the action to apply, up to 100
 	Conditions []Conditional3DsActionParametersCondition `json:"conditions" api:"required"`
 	JSON       conditional3DsActionParametersJSON        `json:"-"`
 }
@@ -2841,7 +2842,8 @@ func (r Conditional3DSActionParametersConditionsAttribute) IsKnown() bool {
 
 type ConditionalACHActionParameters struct {
 	// The action to take if the conditions are met.
-	Action     ConditionalACHActionParametersAction      `json:"action" api:"required"`
+	Action ConditionalACHActionParametersAction `json:"action" api:"required"`
+	// Conditions that must all match for the action to apply, up to 100
 	Conditions []ConditionalACHActionParametersCondition `json:"conditions" api:"required"`
 	JSON       conditionalACHActionParametersJSON        `json:"-"`
 }
@@ -3290,7 +3292,8 @@ func (r ConditionalACHActionParametersConditionsAttribute) IsKnown() bool {
 
 type ConditionalACHPaymentUpdateActionParameters struct {
 	// The action to take if the conditions are met.
-	Action     ACHPaymentUpdateAction                                 `json:"action" api:"required"`
+	Action ACHPaymentUpdateAction `json:"action" api:"required"`
+	// Conditions that must all match for the action to apply, up to 100
 	Conditions []ConditionalACHPaymentUpdateActionParametersCondition `json:"conditions" api:"required"`
 	JSON       conditionalACHPaymentUpdateActionParametersJSON        `json:"-"`
 }
@@ -3617,9 +3620,10 @@ func (r ConditionalAttribute) IsKnown() bool {
 
 type ConditionalAuthorizationActionParameters struct {
 	// The action to take if the conditions are met.
-	Action     ConditionalAuthorizationActionParametersActionUnion `json:"action" api:"required"`
-	Conditions []AuthRuleCondition                                 `json:"conditions" api:"required"`
-	JSON       conditionalAuthorizationActionParametersJSON        `json:"-"`
+	Action ConditionalAuthorizationActionParametersActionUnion `json:"action" api:"required"`
+	// Conditions that must all match for the action to apply, up to 100
+	Conditions []AuthRuleCondition                          `json:"conditions" api:"required"`
+	JSON       conditionalAuthorizationActionParametersJSON `json:"-"`
 }
 
 // conditionalAuthorizationActionParametersJSON contains the JSON metadata for the
@@ -3764,7 +3768,8 @@ func (r ConditionalAuthorizationActionParametersActionHoldAdjustmentActionType) 
 
 type ConditionalCardTransactionUpdateActionParameters struct {
 	// The action to take if the conditions are met.
-	Action     CardTransactionUpdateAction                                 `json:"action" api:"required"`
+	Action CardTransactionUpdateAction `json:"action" api:"required"`
+	// Conditions that must all match for the action to apply, up to 100
 	Conditions []ConditionalCardTransactionUpdateActionParametersCondition `json:"conditions" api:"required"`
 	JSON       conditionalCardTransactionUpdateActionParametersJSON        `json:"-"`
 }
@@ -4213,7 +4218,8 @@ func (r ConditionalOperation) IsKnown() bool {
 
 type ConditionalTokenizationActionParameters struct {
 	// The action to take if the conditions are met.
-	Action     ConditionalTokenizationActionParametersAction      `json:"action" api:"required"`
+	Action ConditionalTokenizationActionParametersAction `json:"action" api:"required"`
+	// Conditions that must all match for the action to apply, up to 100
 	Conditions []ConditionalTokenizationActionParametersCondition `json:"conditions" api:"required"`
 	JSON       conditionalTokenizationActionParametersJSON        `json:"-"`
 }
